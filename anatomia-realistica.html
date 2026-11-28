@@ -1,826 +1,296 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#06131a"><title>Anatomia 3D Realistica | JARVIS HUD</title>
-<style>
-:root{color-scheme:dark;--bg:#051018;--cyan:#5ceafa;--line:#285262;--fg:#e6f6fb;--muted:#92b7c0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 0,#0c3545,#051018 65%);color:var(--fg);font:14px/1.5 system-ui,Segoe UI,sans-serif}
-button,input,select{font:inherit}button{cursor:pointer;border:1px solid #396779;border-radius:8px;padding:9px 12px;background:#102d39;color:#bfeefa}
-button:hover,button.active{background:#164556;border-color:#63e8fc;color:white}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan)}
-header{display:flex;align-items:center;gap:15px;padding:14px 22px;border-bottom:1px solid var(--line);background:#071923}
-header strong{display:block;color:var(--cyan);letter-spacing:.16em;font-size:11px}header b{font-size:20px;letter-spacing:-.04em}
-header a{border:1px solid var(--line);padding:8px 10px;border-radius:7px;color:var(--cyan);text-decoration:none}
-header .tag{margin-left:auto;color:#72bcbd;font-size:11px;letter-spacing:.12em}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:13px;padding:15px;max-width:1780px;margin:auto}
-#viewport{height:calc(100dvh - 107px);min-height:500px;position:relative;border:1px solid #286071;border-radius:15px;overflow:hidden;background:radial-gradient(circle at 52% 43%,#124254 0,#071923 65%)}
-#viewport canvas{display:block;width:100%;height:100%;touch-action:none}
-#hud{position:absolute;left:16px;top:13px;pointer-events:none;font-size:11px;letter-spacing:.15em;color:var(--cyan)}
-#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#06131be8;z-index:2;padding:25px}
-#load strong{font-size:19px;color:var(--cyan);letter-spacing:.12em}
-#load p{max-width:420px;color:#a0bfca;font-size:13px}
-#toolbar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid #356274;border-radius:10px;background:#061923dd;backdrop-filter:blur(10px)}
-aside{display:flex;flex-direction:column;gap:12px;max-height:calc(100dvh - 107px);overflow:auto}
-.panel{border:1px solid var(--line);border-radius:12px;background:#0c222ce6;padding:15px}
-.panel h2{font-size:12px;letter-spacing:.13em;color:var(--cyan);margin:0 0 12px}
-.row{display:flex;flex-wrap:wrap;gap:6px}.row button{flex:1;font-size:12px}
-label{color:#adc9d0;font-size:12px;display:block;margin:12px 0 5px}
-input[type=search]{background:#051923;border:1px solid #376578;border-radius:8px;color:white;padding:10px;width:100%}
-input[type=range]{width:100%;accent-color:var(--cyan)}
-#results{max-height:260px;overflow:auto;margin-top:8px;display:grid;gap:4px}
-.result{text-align:left;font-size:12px;padding:8px 10px}
-#details h3{margin:0 0 6px;font-size:20px;line-height:1.2}#details p{font-size:12px;color:var(--muted);margin:5px 0 10px}
-#details dl{font-size:12px;margin:0}#details dt{color:var(--cyan);font-weight:700;margin-top:7px}#details dd{margin:2px 0;color:#b5d4dc}
-#details .row{margin-top:13px}.small{font-size:11px;color:#85a7b1}
-#attribution{margin:12px 16px 22px;font-size:11px;color:#7da6b1}#attribution a{color:#8bdfeb}
-@media(max-width:860px){main{grid-template-columns:1fr}#viewport{height:69vh;min-height:470px}aside{max-height:none}header .tag{display:none}}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Cookie check</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
 
-/* STARK LABORATORY — light-touch HUD restyle, preserves all anatomy controls. */
-:root{--bg:#050e14;--cyan:#91e8f1;--line:rgba(96,164,182,.24);--fg:#e2f2f6;--muted:#85a6af}
-body{background:radial-gradient(ellipse 55% 46% at 47% 8%,#0d2b39 0%,#07151f 50%,#050e14 100%)}
-header{background:rgba(6,17,25,.92);border-bottom:1px solid rgba(112,188,204,.21);padding:15px 23px}
-header strong{font-size:10px;letter-spacing:.20em;color:#7fc5d2}
-header b{font-weight:550;letter-spacing:.035em;font-size:19px}
-header .tag{color:#729da8;font:600 10px ui-monospace,Consolas,monospace;letter-spacing:.12em}
-header a{background:#0d222c;border-color:#34515f}
-main{gap:16px;padding:17px}
-#viewport{border:1px solid rgba(111,204,222,.28);border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#0e3441 0%,#061823 65%,#040e15 100%);box-shadow:inset 0 0 70px #04131b99}
-#viewport::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.20;background:linear-gradient(#87ddeb0c 1px,transparent 1px),linear-gradient(90deg,#87ddeb0c 1px,transparent 1px);background-size:42px 42px}
-#hud{z-index:2;color:#85d8e6;font-size:10px;letter-spacing:.16em;line-height:1.8}
-#hud::before{content:"";display:inline-block;width:6px;height:6px;background:#87d5e2;border-radius:50%;margin-right:8px;box-shadow:0 0 7px #83dfef88}
-#toolbar{z-index:3;border:1px solid rgba(109,185,203,.24);border-radius:8px;background:rgba(4,17,25,.86);backdrop-filter:blur(12px)}
-.panel{border:1px solid rgba(94,170,189,.24);border-radius:9px;background:linear-gradient(135deg,rgba(13,37,49,.78),rgba(8,24,33,.69));box-shadow:inset 0 1px #bbf9ff08}
-.panel h2{font-size:10px;font-weight:650;letter-spacing:.17em;color:#8edee8}
-#jarvisPanel{border-color:rgba(127,215,230,.36);background:linear-gradient(145deg,rgba(15,49,63,.85),rgba(7,25,35,.86))}
-button{border-radius:6px;background:#102933;border-color:rgba(116,189,203,.26);color:#c2e5eb}
-button:hover,button.active{background:#1a4350;border-color:#8bdee9;color:#f4ffff}
-input[type=search]{border-radius:6px;background:rgba(4,17,24,.84);border-color:rgba(124,197,209,.28)}
-#details h3{font-weight:570;letter-spacing:-.018em}
-@media(max-width:860px){main{padding:10px;gap:10px}#viewport{min-height:450px}header{padding:12px}}
+      body {
+        font-family: 'Inter', Helvetica, Arial, sans-serif;
+        background: light-dark(#F8F8F7, #191919);
+        color: light-dark(#1f1f1f, #e3e3e3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+      }
 
+      .container {
+        background: light-dark(#FFFFFF, #1F1F1F);
+        padding: 32px;
+        border-radius: 16px;
+        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
+        max-width: min(80%, 500px);
+        width: 100%;
+        color: light-dark(#2B2D31, #D4D4D4);
+      }
 
-#anatomyQuizChoices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-#anatomyQuizChoices button{white-space:normal;text-align:left}
-#anatomyQuizChoices button.correct{border-color:#5deaba;background:#17483e;color:#d4fff0}
-#anatomyQuizChoices button.wrong{border-color:#ed8691;background:#512630;color:#ffe6e9}
-#anatomyQuizQuestion{font-size:13px;color:#e8faff;min-height:39px}
-#anatomyQuizScore{display:inline-flex;align-items:center}
-#anatomyStudyPanel .row button{flex:0 1 auto}
+      h1 {
+        font-size: 20px;
+        font-weight: 500;
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        color: light-dark(#2B2D31, #D4D4D4);
+      }
 
-/* STARK BIOMECHANICAL LAB — immersive layout without changing model data. */
-:root{--cyan:#87f2ff;--line:rgba(104,217,239,.29)}
-body{background:radial-gradient(ellipse 55% 46% at 47% 5%,#123746 0%,#06131d 60%,#030a11 100%)}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.32;background-image:linear-gradient(#5ddff30a 1px,transparent 1px),linear-gradient(90deg,#5ddff30a 1px,transparent 1px);background-size:48px 48px}
-header{box-shadow:0 10px 40px #0003}
-#viewport{box-shadow:inset 0 0 100px #01121b94,0 12px 46px #0004;border-color:#62e6f44d}
-#viewport::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(87,218,245,.018) 6px);mix-blend-mode:screen}
-#viewport .lab-corner{position:absolute;z-index:2;width:24px;height:24px;border-color:#8ae9f3a8;pointer-events:none}
-.lab-corner-tl{left:13px;top:13px;border-left:1px solid;border-top:1px solid}
-.lab-corner-tr{right:13px;top:13px;border-right:1px solid;border-top:1px solid}
-.lab-corner-bl{left:13px;bottom:84px;border-left:1px solid;border-bottom:1px solid}
-.lab-corner-br{right:13px;bottom:84px;border-right:1px solid;border-bottom:1px solid}
-.lab-selection{position:absolute;z-index:3;right:18px;top:16px;max-width:min(45%,350px);display:flex;flex-direction:column;align-items:flex-end;text-align:right;pointer-events:none;gap:4px}
-.lab-selection-kicker{font:700 9px ui-monospace,Consolas,monospace;letter-spacing:.15em;color:#7bcbda}
-.lab-selection strong{font:700 clamp(12px,1.3vw,18px) ui-monospace,Consolas,monospace;letter-spacing:.04em;color:#d9ffff;text-shadow:0 0 14px #8ce9f75e}
-.lab-selection small{font-size:10px;color:#7fbaca}
-.lab-focus-hint{position:absolute;z-index:2;bottom:91px;left:18px;color:#77adbc;font:600 9px ui-monospace,Consolas,monospace;letter-spacing:.13em;pointer-events:none}
-#toolbar{justify-content:center;box-shadow:0 5px 25px #0005}
-#toolbar button{font:650 11px ui-monospace,Consolas,monospace;letter-spacing:.025em;transition:background .2s,border-color .2s,box-shadow .2s}
-#toolbar button[aria-pressed=true]{border-color:#7febf6;background:#165264;box-shadow:0 0 16px #4ef4ff20}
-.panel{position:relative;transition:border-color .2s,transform .2s}
-.panel:hover{border-color:#6be8f166}
-.panel h2{display:flex;align-items:center;gap:6px}
-.lab-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-.lab-quick-grid button{font:650 10px ui-monospace,Consolas,monospace;letter-spacing:.07em;text-align:left;border-radius:3px;padding:12px 9px;border-color:#52c7e850}
-.lab-quick-grid button:hover{background:#134456;box-shadow:inset 3px 0 #76eaf7}
-#details dl{display:grid;grid-template-columns:1fr;gap:1px}
-#details dt{margin-top:9px;padding-top:8px;border-top:1px solid #69d6ee1f;letter-spacing:.06em}
-#details dd{line-height:1.6}
-#anatomyQuizPanel{border-color:#65d7e14a}
-#anatomyQuizChoices button{min-height:48px}
-body.lab-immersive header,body.lab-immersive #attribution,body.lab-immersive aside{display:none}
-body.lab-immersive main{display:block;max-width:none;padding:0}
-body.lab-immersive #viewport{height:100dvh;min-height:100dvh;border:0;border-radius:0}
-body.lab-immersive #toolbar{left:clamp(8px,2vw,25px);right:clamp(8px,2vw,25px)}
-body.lab-immersive #labFocusMode{border-color:#8becf8;background:#1a4b58}
-@media(max-width:680px){.lab-selection{top:70px;right:12px;max-width:42%}.lab-selection strong{font-size:11px}.lab-focus-hint{display:none}#toolbar{padding:6px;gap:4px}#toolbar button{font-size:10px;padding:7px 9px}.lab-quick-grid{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){.panel,#toolbar button{transition:none}}
+      p {
+        font-size: 14px;
+        color: light-dark(#2B2D31, #D4D4D4);
+        line-height: 21px;
+        margin: 0 0 1.5rem 0;
+      }
 
-/* Three-dimensional comparison, pinned anatomy labels and illustrative landmark cues. */
-.lab-compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.lab-compare-slot{min-width:0;border:1px solid #60e8f773;background:#071f2d;padding:10px;border-radius:6px}
-.lab-compare-slot span{font:700 10px ui-monospace,monospace;color:#6eeafa}
-.lab-compare-slot strong{display:block;font-size:12px;overflow-wrap:anywhere;margin-top:5px}
-.lab-compare-b{border-color:#f2b45b88}.lab-compare-b span{color:#ffd082}
-.lab-compare-details{display:grid;gap:8px}
-.lab-compare-details article{border-top:1px solid #65cbe22e;padding-top:9px;font-size:12px}
-.lab-compare-details h3{font-size:13px;margin:0 0 5px}
-.lab-compare-details dt{font-weight:700;color:#7de8f5;margin-top:5px}
-.lab-compare-details dd{margin:2px 0 5px;color:#c8dbe3;line-height:1.45}
-.lab-object-label,.lab-hover-label,.lab-point-label{
- position:absolute;z-index:5;pointer-events:none;display:none;max-width:220px;
- transform:translate(-50%,-125%);font:700 11px ui-monospace,Consolas,monospace;
- letter-spacing:.04em;background:rgba(3,23,33,.92);border:1px solid #69e8f0a8;
- color:#e3faff;padding:7px 10px;border-radius:4px;box-shadow:0 0 18px #1ac9ed2e;
- white-space:normal;text-align:center
-}
-.lab-hover-label{z-index:4;font-size:10px;padding:5px 8px;border-color:#b9d8e685}
-.lab-origin-label{border-color:#56f5ff;color:#aaf8ff;font-size:10px}
-.lab-insertion-label{border-color:#ffbf6c;color:#ffe0a8;font-size:10px}
-.lab-compare-panel button[aria-pressed=true],.lab-landmark-panel button[aria-pressed=true]{border-color:#77e7f4;background:#175063}
+      .icon {
+        margin-bottom: 1rem;
+        line-height: 0;
+      }
 
-/* Live search across all available anatomical systems. */
-#searchHighlightStatus{font-size:11px;line-height:1.4;color:#ffd18d;margin:8px 0 9px;border-left:2px solid #e5a84a;padding-left:8px}
-#results .result:hover{border-color:#f3b862}
-</style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
-</head><body>
-<header><a href="index.html?rientro=anatomia">← JARVIS</a><div><strong>ARCHIVIO ANATOMICO INTERATTIVO</strong><b>ANATOMIA 3D • REALISTICA</b></div><span class="tag">634 STRUTTURE ANATOMICHE</span></header>
-<main><section id="viewport" aria-label="Atlante anatomico 3D"><div id="hud">◈ STARK BIOMECHANICAL LAB / 3D<br><span id="counter">CARICAMENTO IN CORSO</span></div>
-<div class="lab-selection" aria-live="polite"><span class="lab-selection-kicker">◈ STRUTTURA ATTIVA</span><strong id="labSelectedName">NESSUNA SELEZIONE</strong><small id="labSelectedType">Seleziona una struttura nel modello</small></div>
-<div class="lab-corner lab-corner-tl"></div><div class="lab-corner lab-corner-tr"></div><div class="lab-corner lab-corner-bl"></div><div class="lab-corner lab-corner-br"></div>
-<div class="lab-focus-hint" id="labFocusHint">TRASCINA PER RUOTARE · CLICCA PER ANALIZZARE</div>
-<div id="labObjectLabel" class="lab-object-label" aria-hidden="true"></div>
-<div id="labHoverLabel" class="lab-hover-label" aria-hidden="true"></div>
-<div id="labOriginLabel" class="lab-point-label lab-origin-label" aria-hidden="true">A* · ESTREMITÀ</div>
-<div id="labInsertionLabel" class="lab-point-label lab-insertion-label" aria-hidden="true">B* · ESTREMITÀ</div><div id="load"><strong>INIZIALIZZAZIONE ATLANTE</strong><p id="loading">Caricamento modello anatomico dettagliato…</p></div><div id="toolbar"><button type="button" id="labFocusMode" aria-pressed="false">⛶ Focus 3D</button><button type="button" id="labAutoRotate" aria-pressed="false">◎ Rotazione</button><button id="front">Anteriore</button><button id="rear">Posteriore</button><button id="reset">Reset</button><button id="zoomIn">＋</button><button id="zoomOut">－</button><button id="moveUp" title="Sposta la visuale verso la testa">↑ Su</button><button id="moveDown" title="Sposta la visuale verso i piedi">↓ Giù</button><button id="show">Mostra tutti</button></div></section>
-<aside><section class="panel" id="jarvisPanel"><h2>◈ JARVIS · ASSISTENTE ANATOMICO</h2><p class="small">Quale muscolo, osso o altra struttura vuoi osservare?</p><form id="jarvisAnatomyForm"><input type="search" id="jarvisQuery" placeholder="Es. bicipite brachiale destro, femore sinistro…" autocomplete="off" aria-label="Struttura anatomica da cercare"><div class="row" style="margin-top:9px"><button type="submit" id="jarvisShow">◎ Evidenzia</button><button type="button" id="jarvisIsolate">◉ Isola</button><button type="button" id="jarvisSpeak">🎙 Parla</button></div></form><div class="row" style="margin-top:8px"><button type="button" id="jarvisLocate">↻ Ruota verso</button><button type="button" id="jarvisContext">↶ Corpo intero</button></div><p id="jarvisStatus" role="status" aria-live="polite" class="small">Pronto: digita o pronuncia il nome della struttura.</p></section>
-<section class="panel"><h2>STRATI ANATOMICI</h2><div class="row"><button data-mode="both" class="active">Tutte</button><button data-mode="muscles">Muscoli</button><button data-mode="bones">Ossa</button><button data-mode="cartilage">Cartilagini</button><button data-mode="eyes">Occhi</button><button data-mode="teeth">Denti</button><button data-mode="organs">Organi</button><button data-mode="nervous">Sistema nervoso</button><button data-mode="brain">Cervello 3D</button><button data-mode="arteries">Arterie</button><button data-mode="veins">Vene</button><button data-mode="circulatory">Circolatorio</button><button data-mode="all">Tutti i sistemi</button></div><label for="depth">Visibilità dei muscoli superficiali: <output id="depthLabel">100%</output></label><input id="depth" type="range" min="0" max="100" value="100"><p class="small">A 0% osservi i muscoli profondi e le altre strutture selezionate.</p></section>
-<section class="panel"><h2>ORGANI E VASI SANGUIGNI</h2><p class="small">Attiva i modelli aggiuntivi quando ti servono.</p><div class="row"><button id="loadOrgans" type="button">＋ Carica organi</button><button id="loadVessels" type="button">＋ Carica circolatorio</button><button id="loadNervous" type="button">＋ Carica cervello e nervi</button><button id="loadBrain" type="button">🧠 Cervello 3D dettagliato</button></div><p id="systemsStatus" class="small" role="status">Connessione internet richiesta per i nuovi modelli 3D.</p></section>
-<section class="panel lab-quick-panel"><h2>◈ ACCESSO RAPIDO · SCANSIONE</h2><div class="lab-quick-grid">
-<button type="button" data-lab-quick="Bicipite brachiale">BICIPITE</button>
-<button type="button" data-lab-quick="Deltoide">DELTOIDE</button>
-<button type="button" data-lab-quick="Grande pettorale">PETTORALE</button>
-<button type="button" data-lab-quick="Trapezio">TRAPEZIO</button>
-<button type="button" data-lab-quick="Gastrocnemio">POLPACCIO</button>
-<button type="button" data-lab-quick="Bicipite femorale">BICIPITE FEMORALE</button>
-</div><p class="small">Seleziona un muscolo per evidenziarlo nel modello 3D.</p></section>
-<section class="panel lab-compare-panel" id="labComparePanel">
-<h2>◈ CONFRONTO MUSCOLARE 3D</h2>
-<p class="small">Seleziona due muscoli sul modello e premi «Aggiungi al confronto». I colori restano visibili mentre ruoti il corpo.</p>
-<div class="lab-compare-grid">
-<div class="lab-compare-slot" id="labCompareSlotA"><span>A · CIANO</span><strong>Seleziona un muscolo</strong></div>
-<div class="lab-compare-slot lab-compare-b" id="labCompareSlotB"><span>B · AMBRA</span><strong>Seleziona un muscolo</strong></div>
-</div>
-<div class="row"><button type="button" id="labCompareClear">Azzera confronto</button><button type="button" id="labCompareShow" aria-pressed="true">◉ Mostra confronto</button></div>
-<div id="labCompareDetails" class="lab-compare-details" aria-live="polite"></div>
-</section>
-<section class="panel lab-landmark-panel"><h2>◈ INDICATORI 3D · ORIGINE / INSERZIONE</h2>
-<p class="small">Disponibili sui muscoli con scheda di studio. I marcatori indicano <strong>estremità geometriche approssimative</strong>: non rappresentano i veri punti di attacco e non sostituiscono un atlante anatomico.</p>
-<div class="row"><button type="button" id="labMarkersToggle" aria-pressed="false">◎ Mostra indicatori</button><button type="button" id="labLabelsToggle" aria-pressed="true">◉ Etichette attive</button></div>
-<p class="small" id="labMarkerStatus" role="status">Seleziona un muscolo con scheda anatomica.</p>
-</section>
-<section class="panel" id="anatomyStudyPanel"><h2>◈ STUDIO MUSCOLARE · JARVIS</h2><p class="small">Seleziona un muscolo nel modello per leggere origine, inserzione, azione e innervazione, quando disponibili nel database didattico.</p><div class="row" id="anatomyQuickRegions"><button type="button" data-anatomy-region="braccio">Braccio</button><button type="button" data-anatomy-region="spalla">Spalla</button><button type="button" data-anatomy-region="tronco">Tronco</button><button type="button" data-anatomy-region="coscia">Coscia</button><button type="button" data-anatomy-region="gamba">Gamba</button></div><p class="small" id="anatomyRegionStatus" aria-live="polite">Scegli una regione per esplorare i muscoli.</p></section>
-<section class="panel" id="anatomyQuizPanel"><h2>◈ QUIZ ANATOMICO</h2><p class="small">Quale muscolo corrisponde alla funzione indicata?</p><p id="anatomyQuizQuestion" aria-live="polite">Premi «Nuova domanda» per iniziare.</p><div id="anatomyQuizChoices" class="row"></div><p id="anatomyQuizFeedback" class="small" role="status"></p><div class="row"><button type="button" id="anatomyQuizNext">Nuova domanda</button><span class="small" id="anatomyQuizScore">0 corrette su 0</span></div></section>
-<section class="panel"><h2>STRUTTURA SELEZIONATA</h2><div id="details"><p>Seleziona un muscolo o un osso cliccando sul modello oppure cerca una struttura nell'elenco.</p></div></section>
-<section class="panel"><h2>RICERCA ANATOMICA</h2><input id="search" type="search" placeholder="Cerca: deltoide, bicipite, femore…" aria-label="Cerca una struttura"><p class="small" id="searchHighlightStatus" role="status" aria-live="polite">Scrivi un nome: i risultati verranno illuminati sul modello, senza selezione.</p><div id="results"></div></section>
-<section class="panel"><h2>CONTROLLI</h2><p class="small">Trascina per ruotare · Rotella per zoom · ↑ Su / ↓ Giù per salire e scendere lungo il corpo (anche con le frecce della tastiera) · Clic per selezionare · Clic destro e trascina per spostare. Il modello è didattico, non clinico.</p><a class="small" href="anatomia.html">Torna al precedente modello procedurale</a></section></aside></main>
-<p id="attribution">Modello Écorché, <a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noopener">CC BY-SA 4.0</a>, derivato da BodyParts3D e Z-Anatomy di Gauthier Kervyn. Geometrie anatomiche esterne caricate da GitHub all'avvio; il visualizzatore resta integrato in JARVIS. Organi e vasi: Z-Anatomy / BodyParts3D tramite <a href="https://github.com/nqwrc/3d-anatomy" target="_blank" rel="noopener">3D Anatomy</a>, licenza complessiva CC BY-NC-SA 4.0 (alcune componenti non commerciali). Atlante cerebrale: <a href="https://github.com/itayinbarr/brainproject" target="_blank" rel="noopener">Brain Project</a>, Z-Anatomy / BodyParts3D, CC BY-SA 4.0. Three.js è distribuito sotto licenza MIT.</p>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
-const $=id=>document.getElementById(id), viewport=$('viewport');
-const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(38,1,.01,50);
-camera.position.set(0,1,3.8);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
-viewport.prepend(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe9fcff,0x142b42,2.0));
-const light=new THREE.DirectionalLight(0xffffff,2.7);light.position.set(2,4,5);scene.add(light);
-const fill=new THREE.DirectionalLight(0x72dfff,.9);fill.position.set(-3,2,-3);scene.add(fill);
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(0,.95,0);controls.enableDamping=true;controls.minDistance=.65;controls.maxDistance=9;controls.update();
-const picker=new THREE.Raycaster(),pointer=new THREE.Vector2();
-const objects=[], originalMaterials=new Map(), accent=new THREE.MeshStandardMaterial({color:0x56f5ff,emissive:0x107688,emissiveIntensity:.35,metalness:.16,roughness:.55});
-let root=null,selected=null,mode='both',outer=100, dragging=false,startX=0,startY=0, filtered=[], selectedName='';
+      .button-container {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 2rem;
+      }
 
-/* JARVIS anatomy interaction state. The comparison uses actual model meshes.
-   The origin/insertion visual cues are only geometric endpoints of the mesh. */
-const compareMaterials=[
- new THREE.MeshStandardMaterial({color:0x46e9f9,emissive:0x0b7189,emissiveIntensity:.42,metalness:.16,roughness:.52}),
- new THREE.MeshStandardMaterial({color:0xffbb66,emissive:0x87400b,emissiveIntensity:.4,metalness:.14,roughness:.53})
-];
-let comparison=[null,null],comparisonVisible=true,markersVisible=false,labelsVisible=true;
-let hoverTarget=null,hoverX=0,hoverY=0,hoverPending=false;
-const markerGroup=new THREE.Group();scene.add(markerGroup);
-const markerGeometry=new THREE.SphereGeometry(.014,12,10);
-const markerMaterialA=new THREE.MeshBasicMaterial({color:0x64edff,depthTest:false});
-const markerMaterialB=new THREE.MeshBasicMaterial({color:0xffbc65,depthTest:false});
-const originMarker=new THREE.Mesh(markerGeometry,markerMaterialA),insertionMarker=new THREE.Mesh(markerGeometry,markerMaterialB);
-markerGroup.add(originMarker,insertionMarker);markerGroup.visible=false;
-const markerPoints=[new THREE.Vector3(),new THREE.Vector3()];
-const searchGlow=new THREE.MeshStandardMaterial({color:0xf9c765,emissive:0xbb6900,emissiveIntensity:.62,metalness:.08,roughness:.4,side:THREE.DoubleSide});
-const searchMatches=new Set();
-let searchSequence=0,searchDelay=null;
-function updateCompareMaterials(){
- for(const o of objects){
-  if(!originalMaterials.has(o))continue;
-  const index=comparisonVisible?comparison.indexOf(o):-1;
-  // Manual selection and two-muscle comparison take priority over search.
-  o.material=index>=0?compareMaterials[index]:o===selected?accent:searchMatches.has(o)?searchGlow:originalMaterials.get(o);
- }
-}
-function updateComparisonPanel(){
- for(let i=0;i<2;i++){
-  const slot=$(i===0?'labCompareSlotA':'labCompareSlotB');
-  slot.querySelector('strong').textContent=comparison[i]?label(comparison[i]):'Seleziona un muscolo';
- }
- const holder=$('labCompareDetails');holder.replaceChildren();
- comparison.forEach((o,i)=>{
-  if(!o)return;
-  const study=studyFor(o);
-  const article=document.createElement('article');
-  const heading=document.createElement('h3');heading.textContent=(i?'B · ':'A · ')+label(o);
-  heading.style.color=i?'#ffd082':'#7de8f5';article.append(heading);
-  if(study){
-   const dl=document.createElement('dl');
-   for(const [key,value] of [['Origine',study.origin],['Inserzione',study.insertion],['Azione',study.action],['Innervazione',study.nerve]]){
-    const dt=document.createElement('dt'),dd=document.createElement('dd');
-    dt.textContent=key;dd.textContent=value;dl.append(dt,dd);
-   }
-   article.append(dl);
-  }else{
-   const small=document.createElement('p');small.className='small';
-   small.textContent='Scheda dettagliata non ancora disponibile per questa struttura.';article.append(small);
-  }
-  holder.append(article);
- });
- updateCompareMaterials();
-}
-function addToComparison(o){
- if(!o||categoria(o)!=='muscles'){ $('labMarkerStatus').textContent='Il confronto è disponibile per i muscoli.';return; }
- if(comparison.includes(o))return;
- const index=comparison.indexOf(null);
- comparison[index<0?1:index]=o;
- comparisonVisible=true;
- $('labCompareShow').setAttribute('aria-pressed','true');
- $('labCompareShow').textContent='◉ Mostra confronto';
- updateComparisonPanel();
-}
-function resetComparison(){
- comparison=[null,null];updateComparisonPanel();
-}
-$('labCompareClear').onclick=resetComparison;
-$('labCompareShow').onclick=()=>{
- comparisonVisible=!comparisonVisible;
- $('labCompareShow').setAttribute('aria-pressed',String(comparisonVisible));
- $('labCompareShow').textContent=comparisonVisible?'◉ Mostra confronto':'◎ Mostra confronto';
- updateCompareMaterials();
-};
-$('labMarkersToggle').onclick=()=>{
- markersVisible=!markersVisible;
- $('labMarkersToggle').setAttribute('aria-pressed',String(markersVisible));
- $('labMarkersToggle').textContent=markersVisible?'◉ Nascondi indicatori':'◎ Mostra indicatori';
- updateAnatomyMarkers();
-};
-$('labLabelsToggle').onclick=()=>{
- labelsVisible=!labelsVisible;
- $('labLabelsToggle').setAttribute('aria-pressed',String(labelsVisible));
- $('labLabelsToggle').textContent=labelsVisible?'◉ Etichette attive':'◎ Etichette disattivate';
-};
-function updateAnatomyMarkers(){
- markerGroup.visible=false;
- const study=selected&&studyFor(selected);
- if(!markersVisible||!study||!selected||!selected.visible){
-  $('labMarkerStatus').textContent=!study?'Seleziona un muscolo con scheda anatomica.':'Indicatori 3D disattivati.';
-  return;
- }
- // The source model does not provide certified tendon landmarks.
- // Endpoints follow the longest axis of the actual mesh's world bounding box.
- const box=new THREE.Box3().setFromObject(selected);
- if(box.isEmpty())return;
- const size=box.getSize(new THREE.Vector3());
- const axis=size.x>size.y&&size.x>size.z?'x':size.z>size.y?'z':'y';
- const center=box.getCenter(new THREE.Vector3());
- const range=Math.max(.01,size[axis]);
- markerPoints[0].copy(center);markerPoints[1].copy(center);
- markerPoints[0][axis]-=range*.42;markerPoints[1][axis]+=range*.42;
- // Visual endpoints A/B are intentionally not claimed to be the exact attachments.
- originMarker.position.copy(markerPoints[0]);insertionMarker.position.copy(markerPoints[1]);
- const scale=Math.max(.6,Math.min(2.4,range*1.5));
- originMarker.scale.setScalar(scale);insertionMarker.scale.setScalar(scale);
- markerGroup.visible=true;
- $('labMarkerStatus').textContent='A* e B*: estremità geometriche indicative del muscolo selezionato, non punti di attacco anatomici.';
-}
-function pinOverlay(element,point,offsetY=0){
- const p=point.clone().project(camera);
- if(p.z>1||p.z< -1||Math.abs(p.x)>1.15||Math.abs(p.y)>1.15){element.style.display='none';return;}
- const box=renderer.domElement.getBoundingClientRect();
- const vp=viewport.getBoundingClientRect();
- element.style.display='block';
- element.style.left=(box.left-vp.left+(p.x+1)*box.width/2)+'px';
- element.style.top=(box.top-vp.top+(1-p.y)*box.height/2+offsetY)+'px';
-}
-const labelPosition=new THREE.Vector3();
-function updateAnatomyLabels(){
- const selection=$('labObjectLabel'),hover=$('labHoverLabel');
- if(labelsVisible&&selected&&selected.visible){
-  new THREE.Box3().setFromObject(selected).getCenter(labelPosition);
-  selection.textContent=label(selected);
-  pinOverlay(selection,labelPosition,-13);
- }else selection.style.display='none';
- if(labelsVisible&&hoverTarget&&hoverTarget!==selected&&hoverTarget.visible){
-  hover.textContent=label(hoverTarget);
-  hover.style.display='block';
-  hover.style.left=hoverX+'px';hover.style.top=hoverY+'px';
- }else hover.style.display='none';
- const origin=$('labOriginLabel'),insertion=$('labInsertionLabel');
- if(markerGroup.visible&&selected&&selected.visible){
-  pinOverlay(origin,markerPoints[0],-8);
-  pinOverlay(insertion,markerPoints[1],8);
- }else{origin.style.display='none';insertion.style.display='none';}
-}
-const DIZIONARIO_IT={"atlas":"Atlante","axis":"Epistrofeo","body of sternum":"Corpo dello sterno","ethmoid":"Etmoide","external ear":"Padiglione auricolare","frontal bone":"Osso frontale","calcaneus":"Calcagno","capitate":"Capitato","clavicle":"Clavicola","cornea":"Cornea","cuboid bone":"Osso cuboide","hamate":"Uncinato","hip bone":"Osso dell'anca","inferior nasal concha":"Conca nasale inferiore","intermediate cuneiform bone":"Cuneiforme intermedio","lacrimal bone":"Osso lacrimale","lateral cuneiform bone":"Cuneiforme laterale","lateral nasal cartilage":"Cartilagine nasale laterale","lunate":"Semilunare","major alar cartilage":"Cartilagine alare maggiore","maxilla":"Mascella","medial cuneiform bone":"Cuneiforme mediale","nasal bone":"Osso nasale","palatine bone":"Osso palatino","parietal bone":"Osso parietale","patella":"Rotula","pisiform":"Pisiforme","scaphoid":"Scafoide","sclera":"Sclera","talus":"Astragalo","temporal bone":"Osso temporale","trapezium":"Trapezio del carpo","trapezoid":"Trapezoide del carpo","zygomatic bone":"Osso zigomatico","mandible":"Mandibola","manubrium":"Manubrio dello sterno","navicular bone of foot":"Navicolare del piede","occipital bone":"Osso occipitale","sacrum":"Osso sacro","septal nasal cartilage":"Cartilagine del setto nasale","sphenoid bone":"Sfenoide","vomer":"Vomere","xiphoid process":"Processo xifoideo","adductor brevis":"Adduttore breve","adductor minimus":"Adduttore minimo","adductor longus":"Adduttore lungo","adductor magnus":"Grande adduttore","corrugator supercilii":"Corrugatore del sopracciglio","extensor indicis":"Estensore dell'indice","flexor digitorum longus":"Flessore lungo delle dita","flexor digitorum profundus":"Flessore profondo delle dita","flexor digitorum superficialis":"Flessore superficiale delle dita","flexor hallucis longus":"Flessore lungo dell'alluce","flexor pollicis longus":"Flessore lungo del pollice","gemellus inferior":"Gemello inferiore","gemellus superior":"Gemello superiore","iliacus":"Iliaco","iliocostalis cervicis":"Ileocostale cervicale","iliocostalis lumborum":"Ileocostale lombare","iliocostalis thoracis":"Ileocostale toracico","internal oblique":"Obliquo interno","external oblique":"Obliquo esterno","longissimus capitis":"Lunghissimo della testa","longissimus cervicis":"Lunghissimo del collo","longissimus thoracis":"Lunghissimo del torace","medial pterygoid":"Pterigoideo mediale","lateral pterygoid":"Pterigoideo laterale","multifidus cervicis":"Multifido cervicale","multifidus lumborum":"Multifido lombare","multifidus thoracis":"Multifido toracico","obliquus capitis inferior":"Obliquo inferiore della testa","obliquus capitis superior":"Obliquo superiore della testa","obturator externus":"Otturatore esterno","obturator internus":"Otturatore interno","opponens pollicis":"Opponente del pollice","piriformis":"Piriforme","plantaris":"Plantare","popliteus":"Popliteo","pronator quadratus":"Pronatore quadrato","pronator teres":"Pronatore rotondo","psoas major":"Grande psoas","quadratus femoris":"Quadrato del femore","quadratus lumborum":"Quadrato dei lombi","rhomboid major":"Grande romboide","rhomboid minor":"Piccolo romboide","rotatores":"Rotatori vertebrali","scalenus anterior":"Scaleno anteriore","scalenus medius":"Scaleno medio","scalenus posterior":"Scaleno posteriore","semispinalis capitis":"Semispinale della testa","semispinalis cervicis":"Semispinale del collo","semispinalis thoracis":"Semispinale del torace","serratus posterior inferior":"Dentato posteriore inferiore","serratus posterior superior":"Dentato posteriore superiore","spinalis thoracis":"Spinale del torace","splenius cervicis":"Splenio del collo","splenius capitis":"Splenio della testa","subclavius":"Succlavio","supinator":"Supinatore","transversus abdominis":"Trasverso dell'addome","abductor hallucis":"Abduttore dell'alluce","abductor pollicis brevis":"Abduttore breve del pollice","abductor pollicis longus":"Abduttore lungo del pollice","anconeus":"Anconeo","brachialis":"Brachiale","brachioradialis":"Brachioradiale","calcaneal tendon":"Tendine d'Achille","coracobrachialis":"Coracobrachiale","depressor anguli oris":"Depressore dell'angolo della bocca","depressor labii inferioris":"Depressore del labbro inferiore","extensor carpi radialis brevis":"Estensore radiale breve del carpo","extensor carpi radialis longus":"Estensore radiale lungo del carpo","extensor carpi ulnaris":"Estensore ulnare del carpo","extensor digiti minimi":"Estensore del mignolo","extensor digitorum":"Estensore delle dita","extensor digitorum longus":"Estensore lungo delle dita","extensor hallucis brevis":"Estensore breve dell'alluce","extensor hallucis longus":"Estensore lungo dell'alluce","extensor pollicis brevis":"Estensore breve del pollice","extensor pollicis longus":"Estensore lungo del pollice","fibularis brevis":"Peroniero breve","fibularis longus":"Peroniero lungo","fibularis tertius":"Terzo peroniero","flexor carpi radialis":"Flessore radiale del carpo","flexor carpi ulnaris":"Flessore ulnare del carpo","flexor digitorum brevis":"Flessore breve delle dita","flexor pollicis brevis":"Flessore breve del pollice","frontalis":"Frontale","gracilis":"Gracile","iliotibial tract":"Tratto ileotibiale","levator labii superioris":"Elevatore del labbro superiore","levator scapulae":"Elevatore della scapola","mentalis":"Mentale","nasalis":"Nasale","omohyoid":"Omoioideo","orbicularis oris":"Orbicolare della bocca","orbicularis oculi":"Orbicolare dell'occhio","palmaris longus":"Palmare lungo","pectineus":"Pettineo","posterior layer of thoracolumbar fascia":"Fascia toracolombare posteriore","procerus":"Procero","risorius":"Risorio","semimembranosus":"Semimembranoso","semitendinosus":"Semitendinoso","serratus anterior":"Dentato anteriore","sternocleidomastoid":"Sternocleidomastoideo","sternohyoid":"Sternoioideo","sternothyroid":"Sternotiroideo","temporalis":"Temporale","tensor fasciae latae":"Tensore della fascia lata","teres major":"Grande rotondo","teres minor":"Piccolo rotondo","thyrohyoid":"Tiroioideo","zygomaticus major":"Grande zigomatico","zygomaticus minor":"Piccolo zigomatico","linea alba":"Linea alba","flexor hallucis brevis":"Flessore breve dell'alluce","adductor hallucis":"Adduttore dell'alluce","adductor pollicis":"Adduttore del pollice","opponens digiti minimi":"Opponente del mignolo","abductor digiti minimi":"Abduttore del mignolo","flexor digiti minimi brevis":"Flessore breve del mignolo","masseter":"Massetere","gastrocnemius":"Gastrocnemio","deltoid":"Deltoide","biceps femoris":"Bicipite femorale","biceps brachii":"Bicipite brachiale","triceps brachii":"Tricipite brachiale","pectoralis major":"Grande pettorale","pectoralis minor":"Piccolo pettorale","trapezius":"Trapezio","gluteus minimus":"Piccolo gluteo","gluteus medius":"Medio gluteo","gluteus maximus":"Grande gluteo","rectus abdominis":"Retto dell'addome","flexor retinaculum of wrist":"Retinacolo dei flessori del polso","set of palmar interossei of hand":"Interossei palmari della mano","set of dorsal interossei of hand":"Interossei dorsali della mano","set of lumbricals of hand":"Lombricali della mano"};
-const ORDINALI_IT={"first":1,"second":2,"third":3,"fourth":4,"fifth":5,"sixth":6,"seventh":7,"eighth":8,"ninth":9,"tenth":10,"eleventh":11,"twelfth":12};
-Object.assign(DIZIONARIO_IT,{"femur":"Femore","fibula":"Perone","humerus":"Omero","radius":"Radio","scapula":"Scapola","tibia":"Tibia","ulna":"Ulna","vomer":"Vomere","external intercostal muscle":"Muscolo intercostale esterno","rectus capitis posterior major":"Retto posteriore maggiore della testa","rectus capitis posterior minor":"Retto posteriore minore della testa","subscapularis":"Sottoscapolare","supraspinatus":"Sovraspinato","tibialis posterior":"Tibiale posteriore","vastus intermedius":"Vasto intermedio","infraspinatus muscle":"Sottospinato","latissimus dorsi":"Grande dorsale","rectus femoris":"Retto femorale","sartorius":"Sartorio","soleus":"Soleo","tibialis anterior":"Tibiale anteriore","vastus lateralis":"Vasto laterale","vastus medialis":"Vasto mediale","linea alba":"Linea alba"});
-function convertIT(original){
-const side=/\bleft\b/i.test(original)?'sinistro':/\bright\b/i.test(original)?'destro':'';
-const key=original.toLowerCase().replace(/\b(left|right)\b/g,'').replace(/\s*\(2\)$/,'').replace(/\s+/g,' ').trim();
-let result=DIZIONARIO_IT[key];let m;
-if(!result&&(m=key.match(/^(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) (cervical|thoracic|lumbar) vertebra$/)))result='Vertebra '+({cervical:'cervicale',thoracic:'toracica',lumbar:'lombare'})[m[2]]+' '+ORDINALI_IT[m[1]];
-if(!result&&(m=key.match(/^intervertebral disk of (.+)$/)))result='Disco intervertebrale di '+convertIT(m[1]);
-if(!result&&(m=key.match(/^(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) rib$/)))result=ORDINALI_IT[m[1]]+'ª costa';
-if(!result&&(m=key.match(/^(first|second|third|fourth|fifth|sixth|seventh) costal cartilage$/)))result=ORDINALI_IT[m[1]]+'ª cartilagine costale';
-if(!result&&(m=key.match(/^(first|second|third|fourth|fifth) (metacarpal|metatarsal) bone$/)))result=ORDINALI_IT[m[1]]+'° '+(m[2]==='metacarpal'?'metacarpo':'metatarso');
-if(!result&&(m=key.match(/^(proximal|middle|distal) phalanx of (.+)$/))){const d={'big toe':'alluce','fourth toe':'quarto dito del piede','little toe':'quinto dito del piede','second toe':'secondo dito del piede','third toe':'terzo dito del piede','index finger':'indice','little finger':'mignolo','middle finger':'medio','ring finger':'anulare',thumb:'pollice'};result='Falange '+({proximal:'prossimale',middle:'media',distal:'distale'})[m[1]]+' di '+(d[m[2]]||m[2])}
-if(!result&&(m=key.match(/^(upper|lower) (central|lateral)? ?(first|second)? ?secondary (incisor|molar|premolar|canine) tooth$/)))result=({incisor:'Incisivo',molar:'Molare',premolar:'Premolare',canine:'Canino'})[m[4]]+' permanente '+(m[1]==='upper'?'superiore':'inferiore')+(m[2]?' '+(m[2]==='central'?'centrale':'laterale'):'')+(m[3]?' '+(m[3]==='first'?'primo':'secondo'):'');
-if(!result&&(m=key.match(/^(first|second|third|fourth) lumbrical of foot$/)))result=ORDINALI_IT[m[1]]+'° lombricale del piede';
-if(!result&&(m=key.match(/^(first|second|third) plantar interosseous of foot$/)))result=ORDINALI_IT[m[1]]+'° interosseo plantare';
-if(!result&&(m=key.match(/^(opponens digiti minimi|abductor digiti minimi|flexor digiti minimi brevis) of (foot|hand)$/)))result=(DIZIONARIO_IT[m[1]]||m[1])+(m[2]==='foot'?' del piede':' della mano');
-if(!result&&(m=key.match(/^(lateral|medial|oblique|transverse|long|short|humeral|ulnar|inferior|superior) head of (.+)$/)))result='Capo '+({lateral:'laterale',medial:'mediale',oblique:'obliquo',transverse:'trasverso',long:'lungo',short:'breve',humeral:'omerale',ulnar:'ulnare',inferior:'inferiore',superior:'superiore'})[m[1]]+' di '+convertIT(m[2]);
-if(!result&&(m=key.match(/^(abdominal|acromial|ascending|clavicular|descending|orbital|palpebral|spinal|sternocostal|transverse) part of (.+)$/)))result='Porzione '+({abdominal:'addominale',acromial:'acromiale',ascending:'ascendente',clavicular:'clavicolare',descending:'discendente',orbital:'orbitaria',palpebral:'palpebrale',spinal:'spinale',sternocostal:'sternocostale',transverse:'trasversa'})[m[1]]+' di '+convertIT(m[2]);
-if(!result&&(m=key.match(/^(deep|superficial) part of masseter$/)))result='Porzione '+(m[1]==='deep'?'profonda':'superficiale')+' del massetere';
-if(!result&&(m=key.match(/^set of (.+) of hand$/)))result=({ 'palmar interossei':'Interossei palmari','dorsal interossei':'Interossei dorsali','lumbricals':'Lombricali'})[m[1]]+' della mano';
-return (result||original)+(side?' • lato '+side:'');
-}
-function label(o){return convertIT(o.userData.name||o.name)}
-function layer(o){return String(o.userData.layer||'').toLowerCase()}
-function categoria(o){const t=String(o.userData.tissue||'').toLowerCase();return ({bone:'bones',cartilage:'cartilage',eye:'eyes',tooth:'teeth',organ:'organs',nerve:'nervous',brain:'brain',artery:'arteries',vein:'veins',heart:'heart'})[t]||(layer(o).includes('muscles')?'muscles':'other')}
-function categoriaIT(o){return ({bones:'Osso',cartilage:'Cartilagine',eyes:'Parte dell’occhio',teeth:'Dente',muscles:'Muscolo',organs:'Organo',nervous:'Sistema nervoso',brain:'Struttura cerebrale',arteries:'Arteria',veins:'Vena',heart:'Struttura cardiaca',other:'Struttura anatomica'})[categoria(o)]}
-function livelloIT(o){const l=layer(o);return l.includes('deep')?'Muscolatura profonda':l.includes('superficial')?'Muscolatura superficiale':'Scheletro e strutture associate'}
-function latoIT(o){return ({left:'Sinistro',right:'Destro',midline:'Linea mediana'})[String(o.userData.side||'').toLowerCase()]||'Non specificato'}
-function updateVisibility(){for(const o of objects){const cat=categoria(o),isSuper=layer(o).includes('superficial');o.visible=(searchMatches.has(o)||(mode==='all'||(mode==='both'&&!o.userData.extraSystem)||(mode==='circulatory'&&['arteries','veins','heart'].includes(cat))||mode===cat||(mode==='organs'&&cat==='heart'))&&(!isSuper||outer>0));const mat=originalMaterials.get(o);if(mat){const opacity=searchMatches.has(o)?1:isSuper?outer/100:1;mat.opacity=opacity;mat.transparent=isSuper&&opacity<1;mat.depthWrite=!isSuper||opacity===1;mat.needsUpdate=true}}$('counter').textContent=objects.filter(x=>x.visible).length+' STRUTTURE VISIBILI';updateAnatomyMarkers();updateCompareMaterials();}
+      button {
+        background-color: light-dark(#fff, #323232);
+        color: light-dark(#2B2D31, #FCFCFC);
+        border: 1px solid light-dark(#E2E3E4, #3E3E3E);
+        border-radius: 12px;
+        padding: 8px 12px;
+        font-size: 14px;
+        line-height: 21px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+        font-weight: 400;
+        font-family: 'Inter', Helvetica, Arial, sans-serif;
+        width: 100%;
+      }
 
-// Compact, reviewed study notes for selected major muscles.
-// Anatomical variants and individual differences exist; use a textbook for examination detail.
-const MUSCLE_STUDY=[
- {name:'Bicipite brachiale',alias:['biceps brachii','bicipite brachiale'],region:'braccio',origin:'Capo lungo: tubercolo sopraglenoideo della scapola; capo breve: processo coracoideo.',insertion:'Tuberosità del radio e aponeurosi bicipitale.',action:'Supinazione dell’avambraccio e flessione del gomito.',nerve:'Nervo muscolocutaneo (C5–C6).'},
- {name:'Tricipite brachiale',alias:['triceps brachii','tricipite brachiale'],region:'braccio',origin:'Capo lungo: tubercolo infraglenoideo; capi laterale e mediale: superficie posteriore dell’omero.',insertion:'Olecrano dell’ulna.',action:'Estensione del gomito; il capo lungo contribuisce all’estensione e adduzione della spalla.',nerve:'Nervo radiale (C6–C8).'},
- {name:'Deltoide',alias:['deltoid','deltoide'],region:'spalla',origin:'Terzo laterale della clavicola, acromion e spina della scapola.',insertion:'Tuberosità deltoidea dell’omero.',action:'Abduzione del braccio; fasci anteriori: flessione; posteriori: estensione.',nerve:'Nervo ascellare (C5–C6).'},
- {name:'Grande pettorale',alias:['pectoralis major','grande pettorale'],region:'tronco',origin:'Metà mediale della clavicola, sterno e cartilagini costali superiori; aponeurosi dell’obliquo esterno.',insertion:'Labbro laterale del solco intertubercolare dell’omero.',action:'Adduzione e rotazione mediale del braccio; contribuisce alla flessione.',nerve:'Nervi pettorali laterale e mediale (C5–T1).'},
- {name:'Trapezio',alias:['trapezius','trapezio'],region:'tronco',origin:'Osso occipitale, legamento nucale e processi spinosi C7–T12.',insertion:'Clavicola laterale, acromion e spina della scapola.',action:'Elevazione, retrazione, depressione e rotazione superiore della scapola.',nerve:'Nervo accessorio (XI) per la componente motoria; C3–C4 per la propriocezione.'},
- {name:'Retto dell’addome',alias:['rectus abdominis','retto dell addome','retto dell’addome'],region:'tronco',origin:'Cresta e sinfisi pubica.',insertion:'Processo xifoideo e cartilagini costali 5–7.',action:'Flessione del tronco e stabilizzazione della parete addominale.',nerve:'Nervi toracoaddominali (T7–T12).'},
- {name:'Bicipite femorale',alias:['biceps femoris','bicipite femorale'],region:'coscia',origin:'Capo lungo: tuberosità ischiatica; capo breve: linea aspra e linea sopracondilare laterale del femore.',insertion:'Testa della fibula.',action:'Flessione del ginocchio e rotazione laterale della gamba; il capo lungo estende l’anca.',nerve:'Nervo sciatico: divisione tibiale (capo lungo), fibulare comune (capo breve).'},
- {name:'Gastrocnemio',alias:['gastrocnemius','gastrocnemio'],region:'gamba',origin:'Superfici posteriori dei condili femorali.',insertion:'Calcagno attraverso il tendine d’Achille.',action:'Flessione plantare della caviglia e aiuto nella flessione del ginocchio.',nerve:'Nervo tibiale (S1–S2).'},
- {name:'Tibiale anteriore',alias:['tibialis anterior','tibiale anteriore'],region:'gamba',origin:'Condilo laterale e porzione prossimale della faccia laterale della tibia; membrana interossea.',insertion:'Cuneiforme mediale e base del primo metatarso.',action:'Dorsiflessione e inversione del piede.',nerve:'Nervo fibulare profondo (L4–L5).'}
-];
-const normalizeStudy=s=>String(s||'').toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const studyFor=o=>{
- if(!o)return null;
- const text=normalizeStudy((o.userData?.name||'')+' '+(o.userData?.englishName||'')+' '+o.name+' '+label(o));
- return MUSCLE_STUDY.find(m=>m.alias.some(alias=>text.includes(normalizeStudy(alias))))||null;
-};
+      button:hover {
+        background-color: light-dark(#EAEAEB, #424242);
+      }
 
-function select(o){if(selected&&originalMaterials.has(selected)){selected.material=originalMaterials.get(selected)}selected=o;selectedName=o?label(o):'';updateCompareMaterials();updateAnatomyMarkers();
-$('labSelectedName').textContent=selectedName||'NESSUNA SELEZIONE';
-$('labSelectedType').textContent=o?categoriaIT(o)+' · '+latoIT(o):'Seleziona una struttura nel modello';
-if(!o){$('details').innerHTML='<p>Nessuna struttura selezionata.</p>';return}updateCompareMaterials();const d=$('details');d.replaceChildren();
-const h=document.createElement('h3');h.textContent=selectedName;d.append(h);
-const p=document.createElement('p');p.textContent=categoriaIT(o);d.append(p);
-const dl=document.createElement('dl');
-for(const [k,v] of [['Livello',livelloIT(o)],['Lato',latoIT(o)],['Codice FMA',o.userData.fma||'—'],['Archivio di provenienza',o.userData.source||'Écorché']]){const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;dl.append(dt,dd)}d.append(dl);
-const study=studyFor(o);
-if(study){
- const heading=document.createElement('h4');heading.textContent='SCHEDA DI STUDIO';heading.style.color='#91e8f1';d.append(heading);
- const info=document.createElement('dl');
- for(const [k,v] of [['Origine',study.origin],['Inserzione',study.insertion],['Azione',study.action],['Innervazione',study.nerve]]){
-  const dt=document.createElement('dt');dt.textContent=k;const dd=document.createElement('dd');dd.textContent=v;info.append(dt,dd);
- }
- d.append(info);
-}
-const actions=document.createElement('div');actions.className='row';
-const iso=document.createElement('button');iso.textContent='Isola';iso.onclick=()=>{objects.forEach(x=>x.visible=x===o)};
-const hide=document.createElement('button');hide.textContent='Nascondi';hide.onclick=()=>{o.visible=false;select(null)};
-const focus=document.createElement('button');focus.textContent='Inquadra';focus.onclick=()=>{const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return;const c=b.getCenter(new THREE.Vector3()),size=b.getSize(new THREE.Vector3()).length();controls.target.copy(c);camera.position.copy(c.clone().add(new THREE.Vector3(0,size*.4,Math.max(.13,size*1.8))));controls.update()};
-actions.append(iso,hide,focus);
-if(categoria(o)==='muscles'){
- const compare=document.createElement('button');
- compare.textContent='⊕ Aggiungi al confronto';
- compare.onclick=()=>addToComparison(o);
- actions.append(compare);
- const landmarks=document.createElement('button');
- landmarks.textContent='◎ Origine / inserzione 3D';
- landmarks.onclick=()=>{if(!markersVisible)$('labMarkersToggle').click();else updateAnatomyMarkers();};
- actions.append(landmarks);
-}
-d.append(actions);for(const b of $('results').children)b.classList.toggle('active',b.dataset.name===selectedName)}
-function search(){
- const raw=$('search').value.trim(),q=normalizzaRicerca(raw);
- const brainQuery=/^(cervello|encefalo|cerebrum|brain)$/i.test(q);
- const all=q?objects.filter(o=>brainQuery&&o.userData.extraSystem==='brain'||[label(o),o.userData.name,o.userData.englishName,o.name].some(name=>normalizzaRicerca(name||'').includes(q))):[];
- filtered=(q?all:objects).slice(0,100);
- searchMatches.clear();
- // Highlight matched meshes immediately, without selecting them or changing tabs.
- if(q)for(const o of all.slice(0,80))searchMatches.add(o);
- const results=$('results');results.replaceChildren();
- for(const o of filtered){
-  const b=document.createElement('button');b.className='result';b.dataset.name=label(o);
-  b.textContent=label(o)+' · '+categoriaIT(o);
-  b.onclick=()=>{searchMatches.clear();select(o);updateVisibility();inquadraStruttura(o);$('searchHighlightStatus').textContent='Struttura selezionata: '+label(o)};
-  results.append(b);
- }
- const status=$('searchHighlightStatus');
- status.textContent=q?(all.length?all.length+' strutture evidenziate in ambra nel corpo 3D. Seleziona un risultato per inquadrarlo.':'Nessuna struttura trovata tra i sistemi caricati.'): 'Scrivi un nome: i risultati verranno illuminati sul modello, senza selezione.';
- updateVisibility();
-}
-/* Comando ricevuto dalla voce JARVIS, per esempio: muscolo=bicipite brachiale destro. */
-function normalizzaRicerca(t){return String(t||'').toLocaleLowerCase('it').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(jarvis|il|lo|la|muscolo|mostrami|mostra|del|della|di)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
-function apriMuscoloRichiesto(){
- const req=new URLSearchParams(location.search).get('muscolo');if(!req)return;
- const normalized=normalizzaRicerca(req),wantedSide=/\b(destro|destra|right)\b/.test(normalized)?'right':/\b(sinistro|sinistra|left)\b/.test(normalized)?'left':null;
- const base=normalized.replace(/\b(destro|destra|sinistro|sinistra|right|left)\b/g,'').trim();
- if(!base)return;
- const alias={'quadricipite':'retto femorale','polpaccio':'gastrocnemio','bicipite':'bicipite brachiale'};
- const terms=[base,alias[base]].filter(Boolean);
- const candidates=objects.map(o=>{
-  const italian=normalizzaRicerca(label(o)),english=normalizzaRicerca(o.userData.name||o.name);
-  const match=terms.reduce((best,t)=>Math.max(best,italian.startsWith(t)?120:0,italian.includes(t)?95:0,english.includes(t)?70:0),0);
-  const rightSide=!wantedSide||o.userData.side===wantedSide||(o.userData.name||'').toLowerCase().includes(wantedSide);
+      .hidden {
+        display: none;
+      }
 
-  return {o,score:match+(rightSide?30:-70)};
- }).filter(x=>x.score>=70).sort((a,b)=>b.score-a.score);
- if(!candidates.length){$('search').value=base;search();$('details').textContent='Muscolo non trovato: '+req+'. Prova a cercarlo nell’elenco.';return}
- mode='muscles';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='muscles'));outer=100;$('depth').value=100;$('depthLabel').textContent='100%';updateVisibility();
- const o=candidates[0].o;select(o);
- const bounds=new THREE.Box3().setFromObject(o);
- if(!bounds.isEmpty()){const center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3()).length();controls.target.copy(center);camera.position.copy(center).add(new THREE.Vector3(0,Math.max(.09,size*.35),Math.max(.65,size*2.5)));controls.update()}
- $('search').value=label(o).split(' • ')[0];search();
-}
+      /* Loading Spinner Animation */
+      .spinner {
+        margin: 0 auto 1.5rem auto;
+        width: 40px;
+        height: 40px;
+        border: 4px solid light-dark(#f0f0f0, #262626);
+        border-top: 4px solid light-dark(#076eff, #87a9ff); /* Blue color */
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
 
-/* Assistente interno: riconosce muscoli, ossa, denti, cartilagini e occhi in italiano. */
-let anatomiaCaricata=false, cameraMove=null, voiceRecognition=null;
-function statusAnatomia(t){$('jarvisStatus').textContent=t}
-function nomeRicerca(raw){return normalizzaRicerca(raw).replace(/\b(che|dove|si|trova|fammi|vedere|visualizza|cerca|seleziona|evidenzia|isola|isolami|ruota|verso|osso|ossa|muscoli|dente|denti|occhio|occhi|cartilagine|struttura|mostrami|mostra|di|da|il|lo|la|gli|le|un|una)\b/g,' ').replace(/\s+/g,' ').trim()}
-function cercaStruttura(raw){
- const phrase=normalizzaRicerca(raw), wantedSide=/\b(destro|destra|right)\b/.test(phrase)?'right':/\b(sinistro|sinistra|left)\b/.test(phrase)?'left':null;
- const query=nomeRicerca(raw).replace(/\b(destro|destra|sinistro|sinistra|right|left)\b/g,' ').trim();
- if(!query)return null;
- const alias={quadricipite:'retto femorale',polpaccio:'gastrocnemio',bicipite:'bicipite brachiale',scapola:'scapola',omero:'omero',femore:'femore',cuore:'ventricolo sinistro',polmoni:'lobo superiore del polmone',rene:'rene',reni:'rene',arterie:'arteria',vene:'vena'};
- const candidates=[query,alias[query]].filter(Boolean);
- let best=null, scoreMax=0;
- for(const o of objects){
-  const it=normalizzaRicerca(label(o)),en=normalizzaRicerca(o.userData.name||o.name), side=String(o.userData.side||'').toLowerCase();
-  const sideIsWrong=!!wantedSide&&side!==wantedSide&&!(o.userData.englishName||o.userData.name||'').toLowerCase().includes(wantedSide);
-  if(sideIsWrong)continue;
-  let score=0;
-  for(const t of candidates){
-   score=Math.max(score,it.startsWith(t)?120:0,it.includes(t)?100:0,en.startsWith(t)?95:0,en.includes(t)?80:0);
-  }
-  if(score>scoreMax){best=o;scoreMax=score}
- }
- return best;
-}
-function animaCamera(targetPosition,targetLook,duration=760){
- if(cameraMove)cameraMove.cancelled=true;
- const startPos=camera.position.clone(),startLook=controls.target.clone(),endPos=targetPosition.clone(),endLook=targetLook.clone();
- const motion={cancelled:false};cameraMove=motion;const t0=performance.now();
- function tick(now){if(motion.cancelled)return;const p=Math.min(1,(now-t0)/duration),ease=p*p*(3-2*p);
-  camera.position.copy(startPos).lerp(endPos,ease);controls.target.copy(startLook).lerp(endLook,ease);controls.update();
-  if(p<1)requestAnimationFrame(tick);else cameraMove=null;
- }requestAnimationFrame(tick);
-}
-function inquadraStruttura(o){
- if(!o)return;
- const b=new THREE.Box3().setFromObject(o);if(b.isEmpty())return;
- const center=b.getCenter(new THREE.Vector3()), size=b.getSize(new THREE.Vector3());
- const height=Math.max(size.y,.09),fov=camera.fov*Math.PI/180;
- const dist=Math.max(.42,Math.max(height,size.x*1.25,size.z*1.25)/(2*Math.tan(fov/2))*1.7);
- const side=String(o.userData.side||'').toLowerCase();
- // Il corpo è rivolto verso +Z; sulla struttura laterale usa un angolo a tre quarti.
- const direction=side==='right'?new THREE.Vector3(-.68,.09,1):side==='left'?new THREE.Vector3(.68,.09,1):new THREE.Vector3(0,.10,1);
- direction.normalize();
- animaCamera(center.clone().add(direction.multiplyScalar(dist)),center);
-}
-async function apriAssistente(isola=false,command=null){
- if(!anatomiaCaricata){statusAnatomia('Il modello 3D è ancora in caricamento.');return}
- const text=(command??$('jarvisQuery').value).trim();if(!text){statusAnatomia('Scrivi o pronuncia il nome di un muscolo o di un osso.');return}
- const selectedObject=await cercaModelliAggiuntivi(text);
- if(!selectedObject){statusAnatomia('Non trovo «'+text+'». Prova un nome più specifico.');return}
- $('jarvisQuery').value=label(selectedObject);
- // Evidenzia = struttura nel corpo. Isola = solo struttura selezionata.
- if(isola){objects.forEach(o=>o.visible=o===selectedObject)}
- else{mode='all';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='all'));
-   outer=100;$('depth').value=100;$('depthLabel').textContent='100%';updateVisibility()}
- select(selectedObject);inquadraStruttura(selectedObject);
- statusAnatomia((isola?'Struttura isolata: ':'Struttura evidenziata: ')+label(selectedObject)+'. Puoi trascinare per ruotare liberamente.');
-}
-$('jarvisAnatomyForm').addEventListener('submit',e=>{e.preventDefault();apriAssistente(false)});
-$('jarvisIsolate').onclick=()=>apriAssistente(true);
-$('jarvisLocate').onclick=()=>{if(selected){inquadraStruttura(selected);statusAnatomia('Vista orientata su '+label(selected))}else apriAssistente(false)};
-$('jarvisContext').onclick=()=>{if(!anatomiaCaricata)return;mode='both';outer=100;$('depth').value=100;$('depthLabel').textContent='100%';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='both'));updateVisibility();select(null);animaCamera(new THREE.Vector3(0,1,3.8),new THREE.Vector3(0,.95,0));statusAnatomia('Corpo completo ripristinato.')};
-$('jarvisSpeak').onclick=()=>{
- const API=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!API){statusAnatomia('Il riconoscimento vocale non è disponibile in questo browser. Usa la ricerca scritta.');return}
- if(voiceRecognition){voiceRecognition.stop();return}
- const rec=new API();voiceRecognition=rec;rec.lang='it-IT';rec.interimResults=false;rec.maxAlternatives=1;
- $('jarvisSpeak').textContent='■ Ferma';statusAnatomia('Ti ascolto: dimmi quale struttura vuoi osservare.');
- rec.onresult=e=>{const spoken=e.results[0][0].transcript;$('jarvisQuery').value=spoken;apriAssistente(/\b(isola|isolami|solo)\b/i.test(spoken),spoken)};
- rec.onerror=e=>statusAnatomia(e.error==='not-allowed'?'Autorizza il microfono dalle impostazioni del browser.':'Riconoscimento vocale non riuscito: '+e.error);
- rec.onend=()=>{voiceRecognition=null;$('jarvisSpeak').textContent='🎙 Parla'};
- try{rec.start()}catch{voiceRecognition=null;$('jarvisSpeak').textContent='🎙 Parla';statusAnatomia('Non riesco ad avviare il microfono.')}
-};
+      .logo {
+        border-radius: 10px;
+        display: block;
+        margin: 0 auto 2rem auto;
+      }
 
-/* Modelli aggiuntivi Z-Anatomy / BodyParts3D (uso non commerciale). */
-const extraModels={visceral:null,cardiovascular:null,nervous:null};
-let brainModel=null,brainPromise=null;
-const dracoDecoder=new DRACOLoader();
-dracoDecoder.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-const extraGLTFLoader=new GLTFLoader();extraGLTFLoader.setDRACOLoader(dracoDecoder);
-const namesIT={
-'brain':'Cervello','cerebrum':'Cervello','cerebellum':'Cervelletto','brain stem':'Tronco encefalico','brainstem':'Tronco encefalico',
-'frontal lobe':'Lobo frontale','parietal lobe':'Lobo parietale','temporal lobe':'Lobo temporale','occipital lobe':'Lobo occipitale',
-'thalamus':'Talamo','hypothalamus':'Ipotalamo','corpus callosum':'Corpo calloso','spinal cord':'Midollo spinale',
-'medulla oblongata':'Midollo allungato','pons':'Ponte','midbrain':'Mesencefalo',
-'liver':'Fegato','stomach':'Stomaco','kidney':'Rene','pancreas':'Pancreas','urinary bladder':'Vescica urinaria','gallbladder':'Cistifellea',
-'duodenum':'Duodeno','jejunum':'Digiuno','ascending colon':'Colon ascendente','descending colon':'Colon discendente','transverse colon':'Colon trasverso','sigmoid colon':'Colon sigmoideo',
-'left ventricle':'Ventricolo sinistro','right ventricle':'Ventricolo destro','left atrium':'Atrio sinistro','right atrium':'Atrio destro',
-'abdominal aorta':'Aorta addominale','thoracic aorta':'Aorta toracica','aortic arch':'Arco aortico','ascending aorta':'Aorta ascendente',
-'oesophagus':'Esofago','trachea':'Trachea','prostate':'Prostata','spleen':'Milza',
-'inferior lobe of left lung':'Lobo inferiore del polmone sinistro','inferior lobe of right lung':'Lobo inferiore del polmone destro',
-'superior lobe of left lung':'Lobo superiore del polmone sinistro','superior lobe of right lung':'Lobo superiore del polmone destro',
-'middle lobe of right lung':'Lobo medio del polmone destro'
-};
-function italianExtra(name){
- const base=String(name).replace(/\.[lr]$/i,'');
- const side=/\.l$/i.test(name)?' • lato sinistro':/\.r$/i.test(name)?' • lato destro':'';
- let translation=namesIT[base.toLowerCase()];
- if(!translation){
-  translation=base;
-  for(const [en,it] of [['artery','arteria'],['veins','vene'],['vein','vena'],['left','sinistro'],['right','destro'],['pulmonary','polmonare'],['renal','renale'],['common','comune'],['external','esterna'],['internal','interna'],['superior','superiore'],['inferior','inferiore'],['anterior','anteriore'],['posterior','posteriore']])
-   translation=translation.replace(new RegExp('\\b'+en+'\\b','gi'),it);
- }
- return translation+side;
-}
-function registerAdditional(model,system){
- let count=0;model.traverse(o=>{
-  if(!o.isMesh)return;let n=o,part='';
-  while(n&&!part){part=n.userData?.za_name||'';n=n.parent}
-  part=part||o.name||'Struttura anatomica';o.userData.name=italianExtra(part);o.userData.englishName=part;
-  o.userData.extraSystem=system;
-  o.userData.side=/\.l$|\bleft\b/i.test(part)?'left':/\.r$|\bright\b/i.test(part)?'right':'midline';
-  const str=part.toLowerCase();
-  o.userData.tissue=system==='nervous'?'nerve':system==='visceral'?'organ':/artery|aorta|arterial|pulmonary trunk/.test(str)?'artery':/vein|vena cava|venous|azygos/.test(str)?'vein':'heart';
-  if(o.material){o.material=o.material.clone();o.material.side=THREE.DoubleSide;
-   if(o.userData.tissue==='artery')o.material.color.set(0xd9565b);
-   if(o.userData.tissue==='vein')o.material.color.set(0x568fe0);
-   originalMaterials.set(o,o.material)}
-  objects.push(o);count++;
- });return count;
-}
-function alignAdditional(){
- if(!root)return;
- // Align using a full-body Z-Anatomy system, never the small brain alone.
- const base=extraModels.cardiovascular||extraModels.nervous;
- if(!base)return;
- const ref=new THREE.Box3().setFromObject(root),frame=new THREE.Box3().setFromObject(base);
- const h=frame.getSize(new THREE.Vector3()).y,refH=ref.getSize(new THREE.Vector3()).y;
- if(!h||!refH)return;
- const scale=refH/h,origin=frame.getCenter(new THREE.Vector3()),dest=ref.getCenter(new THREE.Vector3());
- for(const model of Object.values(extraModels)){
-  if(!model)continue;model.scale.setScalar(scale);model.position.copy(dest).sub(origin.clone().multiplyScalar(scale));
- }
-}
+      .logo.hidden {
+        display: none;
+      }
 
-/* Dedicated brain atlas: actual cerebral structures, not a placeholder sphere.
-   Z-Anatomy/BodyParts3D brain assets © contributors, CC BY-SA 4.0.
-   Always loaded on demand to avoid slowing the ordinary anatomy startup. */
-const BRAIN_URL='https://raw.githubusercontent.com/itayinbarr/brainproject/main/brain-atlas/models/brain.glb';
-function alignBrainAtlas(){
- if(!brainModel||!root)return;
- brainModel.scale.setScalar(1);brainModel.position.set(0,0,0);
- brainModel.updateMatrixWorld(true);
- const headModel=new THREE.Box3().setFromObject(root);
- const brainBox=new THREE.Box3().setFromObject(brainModel);
- if(headModel.isEmpty()||brainBox.isEmpty())return;
- const height=headModel.getSize(new THREE.Vector3()).y;
- const brainH=brainBox.getSize(new THREE.Vector3()).y;
- if(brainH<=0||height<=0)return;
- // Approximate head placement, preserving independent zoom/focus.
- const scale=height*.125/brainH;
- brainModel.scale.setScalar(scale);
- const target=headModel.getCenter(new THREE.Vector3());
- target.y=headModel.max.y-height*.075;
- brainModel.position.copy(target).sub(brainBox.getCenter(new THREE.Vector3()).multiplyScalar(scale));
- brainModel.updateMatrixWorld(true);
-}
-function loadBrainAtlas(activate=true){
- if(brainModel){if(activate)showBrainMode();return Promise.resolve(brainModel)}
- if(brainPromise)return brainPromise.then(model=>{if(activate)showBrainMode();return model});
- const button=$('loadBrain');button.disabled=true;
- $('systemsStatus').textContent='Caricamento atlante cerebrale 3D…';
- brainPromise=new Promise((resolve,reject)=>extraGLTFLoader.load(BRAIN_URL,gltf=>{
-  const model=gltf.scene;
-  let count=0;
-  model.traverse(o=>{
-   if(!o.isMesh)return;
-   count++;
-   const bxName=String(o.userData.bx_label||o.userData.bx_name||o.userData.za_name||o.name||'Regione cerebrale');
-   o.userData.name=italianExtra(bxName);
-   o.userData.englishName=bxName;
-   o.userData.extraSystem='brain';
-   o.userData.tissue='brain';
-   o.userData.side=String(o.userData.bx_side||'midline').toLowerCase();
-   if(o.material){
-    o.material=o.material.clone();o.material.side=THREE.DoubleSide;
-    originalMaterials.set(o,o.material);
-   }
-   objects.push(o);
-  });
-  brainModel=model;scene.add(model);
-  alignBrainAtlas();
-  button.textContent='✓ Cervello 3D caricato';
-  $('systemsStatus').textContent=count+' strutture cerebrali caricate. Cerca una regione o selezionala sul modello.';
-  if(activate)showBrainMode();else{updateVisibility();search()}
-  resolve(model);
- },xhr=>{if(xhr.total)$('systemsStatus').textContent='Caricamento cervello: '+Math.round(xhr.loaded/xhr.total*100)+'%'},
- err=>{button.disabled=false;brainPromise=null;$('systemsStatus').textContent='Impossibile caricare il cervello 3D. Verifica la connessione.';reject(err)}));
- return brainPromise;
-}
-function showBrainMode(){
- mode='brain';
- document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='brain'));
- searchMatches.clear();$('search').value='';
- select(null);updateVisibility();search();
- if(brainModel){
-  const box=new THREE.Box3().setFromObject(brainModel),center=box.getCenter(new THREE.Vector3()),h=box.getSize(new THREE.Vector3()).length();
-  if(!box.isEmpty())animaCamera(center.clone().add(new THREE.Vector3(0,h*.12,Math.max(h*1.9,.3))),center);
- }
-}
-$('loadBrain').onclick=()=>loadBrainAtlas(true).catch(()=>{});
-function setSystemMode(system){
- mode=system==='visceral'?'organs':system==='nervous'?'nervous':'circulatory';
- document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
- select(null);updateVisibility();
-}
-function loadAdditional(system,activate=true){
- if(extraModels[system]){if(activate)setSystemMode(system);return Promise.resolve();}
- const btn=$(system==='visceral'?'loadOrgans':system==='nervous'?'loadNervous':'loadVessels');btn.disabled=true;
- $('systemsStatus').textContent='Caricamento '+(system==='visceral'?'organi':system==='nervous'?'cervello e sistema nervoso':'sistema cardiovascolare')+'…';
- return new Promise((resolve,reject)=>extraGLTFLoader.load(
-  'https://raw.githubusercontent.com/nqwrc/3d-anatomy/master/public/models/'+system+'.glb',
-  gltf=>{
-   const model=gltf.scene;scene.add(model);extraModels[system]=model;
-   const count=registerAdditional(model,system);
-   if(extraModels.cardiovascular||extraModels.nervous)alignAdditional();
-   else if(root){const ref=new THREE.Box3().setFromObject(root),box=new THREE.Box3().setFromObject(model);
-    model.position.copy(ref.getCenter(new THREE.Vector3())).sub(box.getCenter(new THREE.Vector3()));}
-   btn.textContent=system==='visceral'?'✓ Organi caricati':system==='nervous'?'✓ Cervello e nervi caricati':'✓ Circolatorio caricato';
-   $('systemsStatus').textContent=count+' elementi caricati. Puoi cercarli e isolarli.';
-   if(activate)setSystemMode(system);else updateVisibility();search();resolve();
-  },
-  xhr=>{if(xhr.total)$('systemsStatus').textContent='Caricamento '+Math.round(100*xhr.loaded/xhr.total)+'%'},
-  err=>{btn.disabled=false;$('systemsStatus').textContent='Errore caricamento. Controlla la connessione e riprova.';reject(err)}
- ));
-}
-$('loadOrgans').onclick=()=>loadAdditional('visceral').catch(()=>{});
-$('loadVessels').onclick=()=>loadAdditional('cardiovascular').catch(()=>{});
-$('loadNervous').onclick=()=>loadAdditional('nervous').catch(()=>{});
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <img
+        class="logo"
+        src="https://www.gstatic.com/images/branding/productlogos/ai_studio/v1/web-512dp/logo_ai_studio_color_1x_web_512dp.png"
+        alt="AI Studio Logo"
+        width="256"
+        height="256"
+      />
+      <div class="spinner"></div>
+      <div id="error-ui" class="hidden">
+        <div class="icon">
+          <svg
+            version="1.1"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            width="48px"
+            height="48px"
+            fill="#D73A49"
+          >
+            <path
+              d="M12,2C6.486,2,2,6.486,2,12s4.486,10,10,10s10-4.486,10-10S17.514,2,12,2z M13,17h-2v-2h2V17z M13,13h-2V7h2V13z"
+            />
+          </svg>
+        </div>
+        <div id="stepOne" class="text-container">
+          <h1>Action required to load your app</h1>
+          <p>
+            It looks like your browser is blocking a required security cookie, which is common on
+            older versions of iOS and Safari.
+          </p>
+          <div class="button-container">
+            <button id="authInSeparateWindowButton" onclick="redirectToReturnUrl(true)">Authenticate in new window</button>
+          </div>
+        </div>
+        <div id="stepTwo" class="text-container hidden">
+          <h1>Action required to load your app</h1>
+          <p>
+            It looks like your browser is blocking a required security cookie, which is common on
+            older versions of iOS and Safari.
+          </p>
+          <div class="button-container">
+            <button id="interactButton" onclick="redirectToReturnUrl(false)">Close and continue</button>
+          </div>
+        </div>
+        <div id="stepThree" class="text-container hidden">
+          <h1>Almost there!</h1>
+          <p>
+            Grant permission for the required security cookie below.
+          </p>
+          <div class="button-container">
+            <button id="grantPermissionButton" onclick="grantStorageAccess()">Grant permission</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const AUTH_FLOW_TEST_COOKIE_NAME = '__SECURE-aistudio_auth_flow_may_set_cookies';
+      const COOKIE_VALUE = 'true';
 
-async function cercaModelliAggiuntivi(input){
- const q=normalizzaRicerca(input);
- const organs=/cuore|polmon|fegato|stomaco|ren[ei]|pancreas|vescica|intestin|colon|duodeno|esofago|milza|trachea|tiroide|cistifellea/;
- const blood=/arteria|arterie|vena|vene|aorta|vas[oi]|cardiovascolar|circolator|carotide/;
- const neural=/cervell|encefal|cerebr|cervellett|nervos|nervi|nervo|midollo spinale|talamo|ipotalamo|frontale|parietale|temporale|occipitale/;
- try{
-  if(organs.test(q)&&!extraModels.visceral)await loadAdditional('visceral',false);
-  if(neural.test(q)&&!extraModels.nervous)await loadAdditional('nervous',false);
-  if(/cervell|encefal|cerebr|cervellett|talamo|ipotalamo|frontale|parietale|temporale|occipitale/.test(q)&&!brainModel)await loadBrainAtlas(false);
-  if((blood.test(q)||/cuore/.test(q))&&!extraModels.cardiovascular)await loadAdditional('cardiovascular',false);
- }catch(e){statusAnatomia('Impossibile caricare uno dei modelli: '+String(e.message||e))}
- return cercaStruttura(input);
-}
-function fit(){const w=viewport.clientWidth,h=viewport.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
-new ResizeObserver(fit).observe(viewport);
-$('front').onclick=()=>{camera.position.set(0,1.05,3.7);controls.target.set(0,.95,0);controls.update()};
-$('rear').onclick=()=>{camera.position.set(0,1.05,-3.7);controls.target.set(0,.95,0);controls.update()};
-$('reset').onclick=()=>{select(null);controls.target.set(0,.95,0);camera.position.set(0,1,3.8);controls.update();updateVisibility()};
-$('zoomIn').onclick=()=>{camera.position.lerp(controls.target,.18);controls.update()};
-$('zoomOut').onclick=()=>{camera.position.sub(controls.target).multiplyScalar(1.2).add(controls.target);controls.update()};
-/* Traslazione verticale della visuale: sposta insieme telecamera e punto osservato. */
-function spostaVistaVerticale(verso){const passo=Math.max(.08,Math.min(.24,camera.position.distanceTo(controls.target)*.055));const dy=verso*passo;camera.position.y+=dy;controls.target.y+=dy;controls.update();}
-$('moveUp').onclick=()=>spostaVistaVerticale(1);
-$('moveDown').onclick=()=>spostaVistaVerticale(-1);
-document.addEventListener('keydown',e=>{
- const el=e.target;
- if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||el?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(el?.tagName))return;
- if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();spostaVistaVerticale(e.key==='ArrowUp'?1:-1)}
-});
-$('show').onclick=()=>{select(null);updateVisibility()};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{if(['organs','arteries','veins','circulatory','nervous','brain','all'].includes(b.dataset.mode)){if(b.dataset.mode==='brain'){await loadBrainAtlas(true).catch(()=>{});return;}if(['nervous','all'].includes(b.dataset.mode)&&!extraModels.nervous)await loadAdditional('nervous',false).catch(()=>{});if(['organs','all'].includes(b.dataset.mode)&&!extraModels.visceral)await loadAdditional('visceral',false).catch(()=>{});if(['arteries','veins','circulatory','all'].includes(b.dataset.mode)&&!extraModels.cardiovascular)await loadAdditional('cardiovascular',false).catch(()=>{});}mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));select(null);updateVisibility()});
-$('depth').oninput=e=>{outer=Number(e.target.value);$('depthLabel').textContent=outer+'%';updateVisibility()};
+      function getCookie(name) {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          let cookie = cookies[i].trim();
+          if (cookie.startsWith(name + '=')) {
+            return cookie.substring(name.length + 1);
+          }
+        }
+        return null;
+      }
 
-let quizAnswer=null,quizCorrect=0,quizTotal=0;
-const quizChoices=$('anatomyQuizChoices'),quizFeedback=$('anatomyQuizFeedback');
-function locateStudyMuscle(muscle){
- const matching=objects.find(o=>studyFor(o)?.name===muscle.name);
- if(matching){mode='muscles';document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode==='muscles'));updateVisibility();select(matching);inquadraStruttura(matching);}
-}
-$('anatomyQuickRegions').addEventListener('click',event=>{
- const btn=event.target.closest('[data-anatomy-region]');if(!btn)return;
- const region=btn.dataset.anatomyRegion,found=MUSCLE_STUDY.filter(m=>m.region===region);
- $('anatomyRegionStatus').replaceChildren(document.createTextNode('Muscoli disponibili: '));
- for(const m of found){
-  const b=document.createElement('button');b.type='button';b.textContent=m.name;
-  b.style.margin='4px';b.onclick=()=>locateStudyMuscle(m);
-  $('anatomyRegionStatus').append(b);
- }
-});
-$('anatomyQuizNext').onclick=()=>{
- quizFeedback.textContent='';
- const answer=MUSCLE_STUDY[Math.floor(Math.random()*MUSCLE_STUDY.length)];
- quizAnswer=answer;
- const incorrect=MUSCLE_STUDY.filter(x=>x!==answer).sort(()=>Math.random()-.5).slice(0,3);
- const choices=[answer,...incorrect].sort(()=>Math.random()-.5);
- $('anatomyQuizQuestion').textContent='Quale muscolo svolge questa azione? '+answer.action;
- quizChoices.replaceChildren();
- for(const choice of choices){
-  const button=document.createElement('button');button.type='button';button.textContent=choice.name;
-  button.onclick=()=>{
-   if(!quizAnswer)return;
-   quizTotal++;
-   const correct=choice===quizAnswer;if(correct)quizCorrect++;
-   quizChoices.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.textContent===quizAnswer.name)b.classList.add('correct');else if(b===button)b.classList.add('wrong')});
-   quizFeedback.textContent=correct?'Corretto!':'La risposta corretta è '+quizAnswer.name+'.';
-   $('anatomyQuizScore').textContent=quizCorrect+' corrette su '+quizTotal;
-   locateStudyMuscle(quizAnswer);quizAnswer=null;
-  };
-  quizChoices.append(button);
- }
-};
+      function setAuthFlowTestCookie() {
+        // Set the cookie's TTL to 1 minute. This is a short lived cookie because it is only used
+        // when the user does not have an auth token or their auth token needs to be reset.
+        // Making this cookie too long-lived allows the user to get into a state where they can't
+        // mint a new auth token.
+        document.cookie = `${AUTH_FLOW_TEST_COOKIE_NAME}=${COOKIE_VALUE}; Path=/; Secure; SameSite=None; Domain=${window.location.hostname}; Partitioned; Max-Age=60;`;
+      }
 
+      /**
+       * Returns true if the test cookie is set, false otherwise.
+       */
+      function authFlowTestCookieIsSet() {
+        return getCookie(AUTH_FLOW_TEST_COOKIE_NAME) === COOKIE_VALUE;
+      }
 
-let labRotation=false;
-$('labFocusMode').onclick=()=>{
- const enabled=!document.body.classList.contains('lab-immersive');
- document.body.classList.toggle('lab-immersive',enabled);
- $('labFocusMode').setAttribute('aria-pressed',String(enabled));
- $('labFocusMode').textContent=enabled?'✕ Esci da Focus':'⛶ Focus 3D';
- requestAnimationFrame(()=>fit());
-};
-$('labAutoRotate').onclick=()=>{
- labRotation=!labRotation;
- controls.autoRotate=labRotation;
- controls.autoRotateSpeed=.8;
- $('labAutoRotate').setAttribute('aria-pressed',String(labRotation));
- $('labAutoRotate').textContent=labRotation?'◉ Ferma rotazione':'◎ Rotazione';
-};
-document.addEventListener('keydown',event=>{
- if(event.key==='Escape'&&document.body.classList.contains('lab-immersive'))$('labFocusMode').click();
-});
-document.querySelectorAll('[data-lab-quick]').forEach(button=>button.addEventListener('click',()=>{
- const name=button.dataset.labQuick;
- $('jarvisQuery').value=name;
- apriAssistente(false,name);
-}));
-$('search').oninput=()=>{
- search();
- clearTimeout(searchDelay);
- const query=$('search').value.trim(),stamp=++searchSequence;
- if(query.length<3)return;
- searchDelay=setTimeout(async()=>{
-  // Auxiliary organ and cardiovascular models are lazy-loaded only if needed.
-  const q=normalizzaRicerca(query);
-  const needsOrg=/cuore|polmon|fegat|stomac|ren[ei]|pancreas|vescic|intestin|colon|duoden|esofag|milza|trachea|tiroide|cistifellea/.test(q);
-  const needsBlood=/arteri|ven[ae]|aorta|vas[oi]|cardiovascolar|circolator|carotide|cuore/.test(q);
-  const needsNervous=/cervell|encefal|cerebr|cervellett|nervos|nervi|nervo|midollo spinale|talamo|ipotalamo|frontale|parietale|temporale|occipitale/.test(q);
-  const needsBrain=/cervell|encefal|cerebr|cervellett|talamo|ipotalamo|frontale|parietale|temporale|occipitale|tronco encefalico/.test(q);
-  try{
-   if(needsOrg&&!extraModels.visceral)await loadAdditional('visceral',false);
-   if(needsBlood&&!extraModels.cardiovascular)await loadAdditional('cardiovascular',false);
-   if(needsNervous&&!extraModels.nervous)await loadAdditional('nervous',false);
-   if(needsBrain&&!brainModel)await loadBrainAtlas(false);
-   if(stamp===searchSequence)search();
-  }catch(e){if(stamp===searchSequence)$('searchHighlightStatus').textContent='Impossibile caricare altri sistemi: '+String(e.message||e)}
- },380);
-};
-renderer.domElement.addEventListener('pointermove',e=>{
- const box=viewport.getBoundingClientRect();
- hoverX=e.clientX-box.left;hoverY=e.clientY-box.top-10;
- if(hoverPending||!labelsVisible)return;
- hoverPending=true;
- requestAnimationFrame(()=>{
-  hoverPending=false;
-  const rect=renderer.domElement.getBoundingClientRect();
-  pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
-  picker.setFromCamera(pointer,camera);
-  const hits=picker.intersectObjects(objects.filter(o=>o.visible),false);
-  hoverTarget=hits.length?hits[0].object:null;
- });
-});
-renderer.domElement.addEventListener('pointerleave',()=>{hoverTarget=null;});
-renderer.domElement.addEventListener('pointerdown',e=>{startX=e.clientX;startY=e.clientY;dragging=false});
-renderer.domElement.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>5)return;const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);picker.setFromCamera(pointer,camera);const hits=picker.intersectObjects(objects.filter(o=>o.visible),false);if(hits.length)select(hits[0].object)});
-const loader=new GLTFLoader();
-loader.load('https://raw.githubusercontent.com/Charleeh/ecorche/main/model/ecorche.glb',gltf=>{root=gltf.scene;scene.add(root);if(brainModel)alignBrainAtlas();root.traverse(o=>{if(!o.isMesh)return;objects.push(o);if(o.material){o.material=o.material.clone();o.material.side=THREE.DoubleSide;o.material.transparent=false;o.material.depthWrite=true;originalMaterials.set(o,o.material)}});$('load').remove();anatomiaCaricata=true;search();updateVisibility();apriMuscoloRichiesto();const requested=new URLSearchParams(location.search).get('muscolo');if(requested){$('jarvisQuery').value=requested;apriAssistente(false,requested)}},xhr=>{if(xhr.total)$('loading').textContent='Download modello: '+Math.round(xhr.loaded/xhr.total*100)+'%'},err=>{$('loading').textContent='Impossibile caricare il modello. Verifica la connessione e ricarica la pagina. '+String(err.message||'')});
-function render(){requestAnimationFrame(render);controls.update();updateAnatomyLabels();renderer.render(scene,camera)}fit();render();
-</script></body></html>
+      /**
+       * Redirects to the return url. If autoClose is true, then the return url will be opened in a
+       * new window, and it will be closed automatically when the page loads.
+       * Options:
+       *   storageAccessGranted: if true, appends __storage_access_granted=1 to
+       *   the return url so the Lua auth script can set the test cookie
+       *   server-side (needed for Safari/iOS where document.cookie is blocked).
+       */
+      async function redirectToReturnUrl(autoClose, storageAccessGranted = false) {
+        const initialReturnUrlStr = new URLSearchParams(window.location.search).get('return_url');
+        const returnUrl = initialReturnUrlStr ? new URL(initialReturnUrlStr) : null;
+
+        // Prevent potentially malicious URLs from being used
+        if (returnUrl.protocol.toLowerCase() === 'javascript:') {
+          console.error('Potentially malicious return URL blocked');
+          return;
+        }
+
+        if (storageAccessGranted) {
+          returnUrl.searchParams.set('__storage_access_granted', '1');
+        }
+
+        if (autoClose) {
+          returnUrl.searchParams.set('__auto_close', '1');
+          const url = new URL(window.location.href);
+          url.searchParams.set('return_url', returnUrl.toString());
+          // Land on the cookie check page first, so the user can interact with it before proceeding
+          // to the return url where cookies can be set.
+          window.open(url.toString(), '_blank');
+          const hasAccess = await document.hasStorageAccess();
+          document.querySelector('#stepOne').classList.add('hidden');
+          if (!hasAccess) {
+            document.querySelector('#stepThree').classList.remove('hidden');
+          } else {
+            window.location.reload();
+          }
+        } else {
+          window.location.href = returnUrl.toString();
+        }
+      }
+
+      /**
+       * Grants the browser permission to set cookies. If successful, then it redirects to the
+       * return url.
+       */
+      async function grantStorageAccess() {
+        try {
+          await document.requestStorageAccess();
+          // Recent Safari/iOS versions block document.cookie entirely in
+          // cross-site iframes, even after requestStorageAccess(). Only
+          // server-side Set-Cookie headers work. Signal to the Lua auth script
+          // via query param so it can set the test cookie server-side.
+          redirectToReturnUrl(false, /* storageAccessGranted= */ true);
+        } catch (err) {
+          console.log('error after button click: ', err);
+        }
+      }
+
+      /**
+       * Verifies that the browser can set cookies. If it can, then it redirects to the return url.
+       * If it can't, then it shows the error UI.
+       */
+      function verifyCanSetCookies() {
+        setAuthFlowTestCookie();
+        if (authFlowTestCookieIsSet()) {
+          // Check if we are on the auto-close flow, and if so show the interact button.
+          const returnUrl = new URLSearchParams(window.location.search).get('return_url');
+          const autoClose = new URL(returnUrl).searchParams.has('__auto_close');
+          if (autoClose) {
+            document.querySelector('#stepOne').classList.add('hidden');
+            document.querySelector('#stepTwo').classList.remove('hidden');
+          } else {
+            redirectToReturnUrl(false);
+            return;
+          }
+        }
+        // The cookie could not be set, so initiate the recovery flow.
+        document.querySelector('.logo').classList.add('hidden');
+        document.querySelector('.spinner').classList.add('hidden');
+        document.querySelector('#error-ui').classList.remove('hidden');
+      }
+
+      // Start the cookie verification process.
+      verifyCanSetCookies();
+    </script>
+  </body>
+</html>
