@@ -143,8 +143,8 @@ body.lab-immersive #labFocusMode{border-color:#8becf8;background:#1a4b58}
 <div id="labOriginLabel" class="lab-point-label lab-origin-label" aria-hidden="true">A* · ESTREMITÀ</div>
 <div id="labInsertionLabel" class="lab-point-label lab-insertion-label" aria-hidden="true">B* · ESTREMITÀ</div><div id="load"><strong>INIZIALIZZAZIONE ATLANTE</strong><p id="loading">Caricamento modello anatomico dettagliato…</p></div><div id="toolbar"><button type="button" id="labFocusMode" aria-pressed="false">⛶ Focus 3D</button><button type="button" id="labAutoRotate" aria-pressed="false">◎ Rotazione</button><button id="front">Anteriore</button><button id="rear">Posteriore</button><button id="reset">Reset</button><button id="zoomIn">＋</button><button id="zoomOut">－</button><button id="moveUp" title="Sposta la visuale verso la testa">↑ Su</button><button id="moveDown" title="Sposta la visuale verso i piedi">↓ Giù</button><button id="show">Mostra tutti</button></div></section>
 <aside><section class="panel" id="jarvisPanel"><h2>◈ JARVIS · ASSISTENTE ANATOMICO</h2><p class="small">Quale muscolo, osso o altra struttura vuoi osservare?</p><form id="jarvisAnatomyForm"><input type="search" id="jarvisQuery" placeholder="Es. bicipite brachiale destro, femore sinistro…" autocomplete="off" aria-label="Struttura anatomica da cercare"><div class="row" style="margin-top:9px"><button type="submit" id="jarvisShow">◎ Evidenzia</button><button type="button" id="jarvisIsolate">◉ Isola</button><button type="button" id="jarvisSpeak">🎙 Parla</button></div></form><div class="row" style="margin-top:8px"><button type="button" id="jarvisLocate">↻ Ruota verso</button><button type="button" id="jarvisContext">↶ Corpo intero</button></div><p id="jarvisStatus" role="status" aria-live="polite" class="small">Pronto: digita o pronuncia il nome della struttura.</p></section>
-<section class="panel"><h2>STRATI ANATOMICI</h2><div class="row"><button data-mode="both" class="active">Tutte</button><button data-mode="muscles">Muscoli</button><button data-mode="bones">Ossa</button><button data-mode="cartilage">Cartilagini</button><button data-mode="eyes">Occhi</button><button data-mode="teeth">Denti</button><button data-mode="organs">Organi</button><button data-mode="nervous">Sistema nervoso</button><button data-mode="brain">Cervello 3D</button><button data-mode="arteries">Arterie</button><button data-mode="veins">Vene</button><button data-mode="circulatory">Circolatorio</button><button data-mode="all">Tutti i sistemi</button></div><label for="depth">Visibilità dei muscoli superficiali: <output id="depthLabel">100%</output></label><input id="depth" type="range" min="0" max="100" value="100"><p class="small">A 0% osservi i muscoli profondi e le altre strutture selezionate.</p></section>
-<section class="panel"><h2>ORGANI E VASI SANGUIGNI</h2><p class="small">Attiva i modelli aggiuntivi quando ti servono.</p><div class="row"><button id="loadOrgans" type="button">＋ Carica organi</button><button id="loadVessels" type="button">＋ Carica circolatorio</button><button id="loadNervous" type="button">＋ Carica cervello e nervi</button><button id="loadBrain" type="button">🧠 Cervello 3D dettagliato</button></div><p id="systemsStatus" class="small" role="status">Connessione internet richiesta per i nuovi modelli 3D.</p></section>
+<section class="panel"><h2>STRATI ANATOMICI</h2><div class="row"><button data-mode="both" class="active">Tutte</button><button data-mode="muscles">Muscoli</button><button data-mode="muscular-extra">Muscoli aggiuntivi</button><button data-mode="bones">Ossa</button><button data-mode="cartilage">Cartilagini</button><button data-mode="eyes">Occhi</button><button data-mode="teeth">Denti</button><button data-mode="organs">Organi</button><button data-mode="nervous">Sistema nervoso</button><button data-mode="brain">Cervello 3D</button><button data-mode="arteries">Arterie</button><button data-mode="veins">Vene</button><button data-mode="circulatory">Circolatorio</button><button data-mode="all">Tutti i sistemi</button></div><label for="depth">Visibilità dei muscoli superficiali: <output id="depthLabel">100%</output></label><input id="depth" type="range" min="0" max="100" value="100"><p class="small">A 0% osservi i muscoli profondi e le altre strutture selezionate.</p></section>
+<section class="panel"><h2>MODELLI ANATOMICI AGGIUNTIVI</h2><p class="small">Muscolatura estesa, organi e sistemi aggiuntivi: carica solo ciò che ti serve.</p><div class="row"><button id="loadMuscular" type="button">＋ Amplia muscolatura 3D</button><button id="loadOrgans" type="button">＋ Carica organi</button><button id="loadVessels" type="button">＋ Carica circolatorio</button><button id="loadNervous" type="button">＋ Carica cervello e nervi</button><button id="loadBrain" type="button">🧠 Cervello 3D dettagliato</button></div><p id="systemsStatus" class="small" role="status">Connessione internet richiesta per i nuovi modelli 3D. La muscolatura estesa si carica separatamente e non sostituisce il modello originale.</p></section>
 <section class="panel lab-quick-panel"><h2>◈ ACCESSO RAPIDO · SCANSIONE</h2><div class="lab-quick-grid">
 <button type="button" data-lab-quick="Bicipite brachiale">BICIPITE</button>
 <button type="button" data-lab-quick="Deltoide">DELTOIDE</button>
@@ -355,11 +355,11 @@ return (result||original)+(side?' • lato '+side:'');
 }
 function label(o){return convertIT(o.userData.name||o.name)}
 function layer(o){return String(o.userData.layer||'').toLowerCase()}
-function categoria(o){const t=String(o.userData.tissue||'').toLowerCase();return ({bone:'bones',cartilage:'cartilage',eye:'eyes',tooth:'teeth',organ:'organs',nerve:'nervous',brain:'brain',artery:'arteries',vein:'veins',heart:'heart'})[t]||(layer(o).includes('muscles')?'muscles':'other')}
+function categoria(o){const t=String(o.userData.tissue||'').toLowerCase();return ({bone:'bones',cartilage:'cartilage',eye:'eyes',tooth:'teeth',organ:'organs',muscle:'muscles',nerve:'nervous',brain:'brain',artery:'arteries',vein:'veins',heart:'heart'})[t]||(layer(o).includes('muscles')?'muscles':'other')}
 function categoriaIT(o){return ({bones:'Osso',cartilage:'Cartilagine',eyes:'Parte dell’occhio',teeth:'Dente',muscles:'Muscolo',organs:'Organo',nervous:'Sistema nervoso',brain:'Struttura cerebrale',arteries:'Arteria',veins:'Vena',heart:'Struttura cardiaca',other:'Struttura anatomica'})[categoria(o)]}
 function livelloIT(o){const l=layer(o);return l.includes('deep')?'Muscolatura profonda':l.includes('superficial')?'Muscolatura superficiale':'Scheletro e strutture associate'}
 function latoIT(o){return ({left:'Sinistro',right:'Destro',midline:'Linea mediana'})[String(o.userData.side||'').toLowerCase()]||'Non specificato'}
-function updateVisibility(){for(const o of objects){const cat=categoria(o),isSuper=layer(o).includes('superficial');o.visible=(searchMatches.has(o)||(mode==='all'||(mode==='both'&&!o.userData.extraSystem)||(mode==='circulatory'&&['arteries','veins','heart'].includes(cat))||mode===cat||(mode==='organs'&&cat==='heart'))&&(!isSuper||outer>0));const mat=originalMaterials.get(o);if(mat){const opacity=searchMatches.has(o)?1:isSuper?outer/100:1;mat.opacity=opacity;mat.transparent=isSuper&&opacity<1;mat.depthWrite=!isSuper||opacity===1;mat.needsUpdate=true}}$('counter').textContent=objects.filter(x=>x.visible).length+' STRUTTURE VISIBILI';updateAnatomyMarkers();updateCompareMaterials();}
+function updateVisibility(){for(const o of objects){const cat=categoria(o),isSuper=layer(o).includes('superficial');o.visible=(searchMatches.has(o)||(mode==='all'||(mode==='both'&&!o.userData.extraSystem)||(mode==='circulatory'&&['arteries','veins','heart'].includes(cat))||mode===cat||(mode==='muscular-extra'&&o.userData.extraSystem==='muscular')||(mode==='organs'&&cat==='heart'))&&(!isSuper||outer>0));const mat=originalMaterials.get(o);if(mat){const opacity=searchMatches.has(o)?1:isSuper?outer/100:1;mat.opacity=opacity;mat.transparent=isSuper&&opacity<1;mat.depthWrite=!isSuper||opacity===1;mat.needsUpdate=true}}$('counter').textContent=objects.filter(x=>x.visible).length+' STRUTTURE VISIBILI';updateAnatomyMarkers();updateCompareMaterials();}
 
 // Compact, reviewed study notes for selected major muscles.
 // Anatomical variants and individual differences exist; use a textbook for examination detail.
@@ -531,7 +531,7 @@ $('jarvisSpeak').onclick=()=>{
 };
 
 /* Modelli aggiuntivi Z-Anatomy / BodyParts3D (uso non commerciale). */
-const extraModels={visceral:null,cardiovascular:null,nervous:null};
+const extraModels={visceral:null,cardiovascular:null,nervous:null,muscular:null};
 let brainModel=null,brainPromise=null;
 const dracoDecoder=new DRACOLoader();
 dracoDecoder.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
@@ -569,7 +569,7 @@ function registerAdditional(model,system){
   o.userData.extraSystem=system;
   o.userData.side=/\.l$|\bleft\b/i.test(part)?'left':/\.r$|\bright\b/i.test(part)?'right':'midline';
   const str=part.toLowerCase();
-  o.userData.tissue=system==='nervous'?'nerve':system==='visceral'?'organ':/artery|aorta|arterial|pulmonary trunk/.test(str)?'artery':/vein|vena cava|venous|azygos/.test(str)?'vein':'heart';
+  o.userData.tissue=system==='muscular'?'muscle':system==='nervous'?'nerve':system==='visceral'?'organ':/artery|aorta|arterial|pulmonary trunk/.test(str)?'artery':/vein|vena cava|venous|azygos/.test(str)?'vein':'heart';
   if(o.material){o.material=o.material.clone();o.material.side=THREE.DoubleSide;
    if(o.userData.tissue==='artery')o.material.color.set(0xd9565b);
    if(o.userData.tissue==='vein')o.material.color.set(0x568fe0);
@@ -580,7 +580,7 @@ function registerAdditional(model,system){
 function alignAdditional(){
  if(!root)return;
  // Align using a full-body Z-Anatomy system, never the small brain alone.
- const base=extraModels.cardiovascular||extraModels.nervous;
+ const base=extraModels.cardiovascular||extraModels.nervous||extraModels.muscular;
  if(!base)return;
  const ref=new THREE.Box3().setFromObject(root),frame=new THREE.Box3().setFromObject(base);
  const h=frame.getSize(new THREE.Vector3()).y,refH=ref.getSize(new THREE.Vector3()).y;
@@ -658,23 +658,23 @@ function showBrainMode(){
 }
 $('loadBrain').onclick=()=>loadBrainAtlas(true).catch(()=>{});
 function setSystemMode(system){
- mode=system==='visceral'?'organs':system==='nervous'?'nervous':'circulatory';
+ mode=system==='muscular'?'muscular-extra':system==='visceral'?'organs':system==='nervous'?'nervous':'circulatory';
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
  select(null);updateVisibility();
 }
 function loadAdditional(system,activate=true){
  if(extraModels[system]){if(activate)setSystemMode(system);return Promise.resolve();}
- const btn=$(system==='visceral'?'loadOrgans':system==='nervous'?'loadNervous':'loadVessels');btn.disabled=true;
- $('systemsStatus').textContent='Caricamento '+(system==='visceral'?'organi':system==='nervous'?'cervello e sistema nervoso':'sistema cardiovascolare')+'…';
+ const btn=$(system==='muscular'?'loadMuscular':system==='visceral'?'loadOrgans':system==='nervous'?'loadNervous':'loadVessels');btn.disabled=true;
+ $('systemsStatus').textContent='Caricamento '+(system==='muscular'?'muscolatura aggiuntiva':system==='visceral'?'organi':system==='nervous'?'cervello e sistema nervoso':'sistema cardiovascolare')+'…';
  return new Promise((resolve,reject)=>extraGLTFLoader.load(
   'https://raw.githubusercontent.com/nqwrc/3d-anatomy/master/public/models/'+system+'.glb',
   gltf=>{
    const model=gltf.scene;scene.add(model);extraModels[system]=model;
    const count=registerAdditional(model,system);
-   if(extraModels.cardiovascular||extraModels.nervous)alignAdditional();
+   if(extraModels.cardiovascular||extraModels.nervous||extraModels.muscular)alignAdditional();
    else if(root){const ref=new THREE.Box3().setFromObject(root),box=new THREE.Box3().setFromObject(model);
     model.position.copy(ref.getCenter(new THREE.Vector3())).sub(box.getCenter(new THREE.Vector3()));}
-   btn.textContent=system==='visceral'?'✓ Organi caricati':system==='nervous'?'✓ Cervello e nervi caricati':'✓ Circolatorio caricato';
+   btn.textContent=system==='muscular'?'✓ Muscoli extra caricati':system==='visceral'?'✓ Organi caricati':system==='nervous'?'✓ Cervello e nervi caricati':'✓ Circolatorio caricato';
    $('systemsStatus').textContent=count+' elementi caricati. Puoi cercarli e isolarli.';
    if(activate)setSystemMode(system);else updateVisibility();search();resolve();
   },
@@ -682,6 +682,7 @@ function loadAdditional(system,activate=true){
   err=>{btn.disabled=false;$('systemsStatus').textContent='Errore caricamento. Controlla la connessione e riprova.';reject(err)}
  ));
 }
+$('loadMuscular').onclick=()=>loadAdditional('muscular').catch(()=>{});
 $('loadOrgans').onclick=()=>loadAdditional('visceral').catch(()=>{});
 $('loadVessels').onclick=()=>loadAdditional('cardiovascular').catch(()=>{});
 $('loadNervous').onclick=()=>loadAdditional('nervous').catch(()=>{});
@@ -716,7 +717,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();spostaVistaVerticale(e.key==='ArrowUp'?1:-1)}
 });
 $('show').onclick=()=>{select(null);updateVisibility()};
-document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{if(['organs','arteries','veins','circulatory','nervous','brain','all'].includes(b.dataset.mode)){if(b.dataset.mode==='brain'){await loadBrainAtlas(true).catch(()=>{});return;}if(['nervous','all'].includes(b.dataset.mode)&&!extraModels.nervous)await loadAdditional('nervous',false).catch(()=>{});if(['organs','all'].includes(b.dataset.mode)&&!extraModels.visceral)await loadAdditional('visceral',false).catch(()=>{});if(['arteries','veins','circulatory','all'].includes(b.dataset.mode)&&!extraModels.cardiovascular)await loadAdditional('cardiovascular',false).catch(()=>{});}mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));select(null);updateVisibility()});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=async()=>{if(['organs','arteries','veins','circulatory','nervous','brain','all','muscular-extra'].includes(b.dataset.mode)){if(b.dataset.mode==='brain'){await loadBrainAtlas(true).catch(()=>{});return;}if(b.dataset.mode==='muscular-extra'&&!extraModels.muscular)await loadAdditional('muscular',false).catch(()=>{});if(['nervous','all'].includes(b.dataset.mode)&&!extraModels.nervous)await loadAdditional('nervous',false).catch(()=>{});if(['organs','all'].includes(b.dataset.mode)&&!extraModels.visceral)await loadAdditional('visceral',false).catch(()=>{});if(['arteries','veins','circulatory','all'].includes(b.dataset.mode)&&!extraModels.cardiovascular)await loadAdditional('cardiovascular',false).catch(()=>{});}mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('active',x===b));select(null);updateVisibility()});
 $('depth').oninput=e=>{outer=Number(e.target.value);$('depthLabel').textContent=outer+'%';updateVisibility()};
 
 let quizAnswer=null,quizCorrect=0,quizTotal=0;
@@ -793,12 +794,14 @@ $('search').oninput=()=>{
   const needsOrg=/cuore|polmon|fegat|stomac|ren[ei]|pancreas|vescic|intestin|colon|duoden|esofag|milza|trachea|tiroide|cistifellea/.test(q);
   const needsBlood=/arteri|ven[ae]|aorta|vas[oi]|cardiovascolar|circolator|carotide|cuore/.test(q);
   const needsNervous=/cervell|encefal|cerebr|cervellett|nervos|nervi|nervo|midollo spinale|talamo|ipotalamo|frontale|parietale|temporale|occipitale/.test(q);
+  const needsMuscle=/muscol|deltoid|tricipit|bicipit|quadricipit|pettoral|gastrocnemi|trapezi|soleo|sartori|romboid|femorale|adduttor|glute/.test(q);
   const needsBrain=/cervell|encefal|cerebr|cervellett|talamo|ipotalamo|frontale|parietale|temporale|occipitale|tronco encefalico/.test(q);
   try{
    if(needsOrg&&!extraModels.visceral)await loadAdditional('visceral',false);
    if(needsBlood&&!extraModels.cardiovascular)await loadAdditional('cardiovascular',false);
    if(needsNervous&&!extraModels.nervous)await loadAdditional('nervous',false);
    if(needsBrain&&!brainModel)await loadBrainAtlas(false);
+   if(needsMuscle&&!extraModels.muscular)await loadAdditional('muscular',false);
    if(stamp===searchSequence)search();
   }catch(e){if(stamp===searchSequence)$('searchHighlightStatus').textContent='Impossibile caricare altri sistemi: '+String(e.message||e)}
  },380);
