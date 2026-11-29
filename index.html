@@ -4301,8 +4301,9 @@ function adjustFridayTheory2026(){
 
   setSystemMessage(); render(); renderWelcome(); scheduleClock();
   /* Rientro da Anatomia 3D: torna subito all'archivio materie, senza intro o dialogo di benvenuto. */
-  const rientroAnatomia = new URLSearchParams(location.search).get('rientro') === 'anatomia';
+  const rientroAnatomia = ['anatomia','chimica','archivio'].includes(new URLSearchParams(location.search).get('rientro'));
   if(rientroAnatomia){
+    data.activeSubject='all'; activeFolderId=null; $('search').value=''; showArchive=false; render();
     const url=new URL(location.href); url.searchParams.delete('rientro'); history.replaceState(null, '', url.pathname + url.search + url.hash);
   }else{
     runMatterIntro();
